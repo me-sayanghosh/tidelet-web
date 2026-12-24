@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Privacy: Tidelet</title>
+  <meta name="description" content="What the Tidelet app and this website do with your information, which is next to nothing.">
+  <link rel="canonical" href="https://tidelet.pages.dev/privacy/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tidelet">
+  <meta property="og:title" content="Privacy: Tidelet">
+  <meta property="og:description" content="What the Tidelet app and this website do with your information, which is next to nothing.">
+  <meta property="og:url" content="https://tidelet.pages.dev/privacy/">
+  <meta property="og:image" content="https://tidelet.pages.dev/assets/share.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="520">
+  <meta property="og:image:alt" content="Tidelet: a small dark island with music and a question from Claude Code">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfdfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1519" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icon-180.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header>
+    <a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="30" height="30">Tidelet</a>
+    <nav aria-label="Site"><a href="https://github.com/me-sayanghosh/tidelet-releases/blob/main/GUIDE.md">Guide</a><a href="../#install">Install</a></nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <article class="doc">
+      <h1>Privacy</h1>
+      <p class="lead">Tidelet has no accounts, no ads and no tracking. The app never sends anything about you to its maker.</p>
+      <p>Last changed on 25 December 2026.</p>
+      <h2>The app</h2>
+      <p>What it shows stays on your computer. Copied texts, replies of AI tools and their questions are kept in memory and never saved. Your settings, to-do list, note and the list of files on the shelf are saved in your own user folder, and you can delete them at any time. The <a href="https://github.com/me-sayanghosh/tidelet-releases/blob/main/GUIDE.md#where-its-files-are">guide says where they are</a>.</p>
+      <p>It asks your system whether an app uses the microphone. It never listens itself.</p>
+      <h2>When it uses the network</h2>
+      <p>Only these do, and each is off until you turn it on:</p>
+      <div class="table"><table>
+        <thead><tr><th scope="col">What</th><th scope="col">Asks</th><th scope="col">Sends</th></tr></thead>
+        <tbody>
+          <tr><td>Lyrics</td><td>lrclib.net</td><td>Title, artist, album and length of the song</td></tr>
+          <tr><td>Next meeting</td><td>The calendar address you gave</td><td>Nothing else</td></tr>
+          <tr><td>Pull requests</td><td>GitHub, through your own <code>gh</code> tool</td><td>What that tool sends</td></tr>
+          <tr><td>Update check</td><td>GitHub, once a day</td><td>The version of Tidelet</td></tr>
+        </tbody>
+      </table></div>
+      <p>The cover of a song may be loaded from the address that the player gives. As with any connection, those who are asked see your IP address.</p>
+      <h2>This website</h2>
+      <p>It sets no cookies, counts no visits and loads nothing from anyone else. The island on the first page runs in your browser and sends nothing. Cloudflare hosts this site and GitHub the downloads, and both see your IP address, as any host does. See the <a href="https://www.cloudflare.com/privacypolicy/">policy of Cloudflare</a> and that <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">of GitHub</a>.</p>
+      <h2>Questions</h2>
+      <p>Please <a href="https://github.com/me-sayanghosh/tidelet-releases/issues">open an issue</a>. It is public, so leave out what is private.</p>
+    </article>
+  </main>
+  <footer>
+    <p>Tidelet is made by Sayan Ghosh and free to use.</p>
+    <nav aria-label="More"><a href="https://github.com/me-sayanghosh/tidelet-releases/blob/main/GUIDE.md">Guide</a><a href="https://github.com/me-sayanghosh/tidelet-releases/releases">Releases</a><a href="https://github.com/me-sayanghosh/tidelet-releases/issues">Report a problem</a><a href="../privacy/">Privacy</a></nav>
+  </footer>
+</body>
+</html>

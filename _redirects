@@ -1,0 +1,8 @@
+# Addresses people are likely to type, sent to where the answer is.
+/download        /#install     302
+/install         /#install     302
+/guide           https://github.com/me-sayanghosh/tidelet-releases/blob/main/GUIDE.md   302
+/releases        https://github.com/me-sayanghosh/tidelet-releases/releases             302
+/help            https://github.com/me-sayanghosh/tidelet-releases/blob/main/GUIDE.md   302
+/support         https://github.com/me-sayanghosh/tidelet-releases/issues               302
+/privacy.html    /privacy/     301
