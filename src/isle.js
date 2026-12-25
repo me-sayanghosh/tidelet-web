@@ -1,6 +1,7 @@
 // The island at the top: the menu of the site, and a stand-in for the app that
 // each part of the page can play on. The real one is in src/island.js.
 import { Spring, rubber } from "./spring.js";
+import { bends, lens } from "./lens.js";
 import { calm } from "./motion.js";
 import { SONGS, lineAt, player } from "./player.js";
 import { inkOn } from "./sky.js";
@@ -25,15 +26,18 @@ const view = () => on.visitor ?? on.news ?? on.scene;
 const deckCard = () => on.visitor ?? (on.news ? null : on.scene);
 
 /* Where all of it is, and where it goes. */
-const s = Object.fromEntries(["w", "h", "x", "y", "wide", "tall", "slip", "getX", "getY", "menuX", "menuY", "menuBig"].map((n) => [n, new Spring()]));
+const s = Object.fromEntries(["w", "h", "x", "y", "wide", "tall", "slip", "side", "getX", "getY", "getBig", "menuX", "menuY", "menuBig"].map((n) => [n, new Spring()]));
 const pillHeight = () => (matchMedia("(pointer: coarse)").matches ? 42 : 36.67);
 const broad = () => Math.min(460, document.documentElement.clientWidth - 16);
 let [haze, asked, last, shown] = [0, 0, 0, undefined];
 let grab = null;
 let [over, dragged, invited, timer, newsTimer] = [false, false, false, 0, 0];
+/** Whether it stands in the corner, since the real app is in its place. */
+let aside = false;
+const parts = Object.fromEntries(["hull", "shell", "skin", "rim", "light", "inside", "moving", "get", "to-menu"].map((n) => [n, $(`.${n}`)]));
 
 function size(v) {
-  if (v === null) return [204, pillHeight()];
+  if (v === null) return [aside ? pillHeight() : 204, pillHeight()];
   const it = card(v);
   if (v === "ai") return [broad(), $(".page.on", it).offsetHeight];
   return [v === "news" ? Math.min(Number(it.dataset.wide), broad()) : broad(), it.offsetHeight];
@@ -49,14 +53,21 @@ function settle() {
   s.h.send(h);
   s.y.send(flush ? 0 : 8);
   // The two round buttons go beside it, or below where there is no room.
-  const beside = document.documentElement.clientWidth >= w + 2 * (pill + GAP + ears) + 8;
+  const all = document.documentElement.clientWidth;
+  const beside = all >= w + 2 * (pill + GAP + ears) + 8;
+  // In the corner there is room for both only on a wide screen.
+  const alone = aside && v === null && all < 700;
+  const end = all / 2 - (all < 700 ? 8 : 16);
+  s.side.send(aside ? Math.max(0, end - w / 2 - (alone || !beside ? 0 : GAP + ears + pill)) : 0);
+  s.getBig.send(alone ? 0 : 1);
+  parts.get.inert = alone;
   const menu = v !== null && v !== "news" && v !== "menu";
   const drop = flush ? 6 : 0;
   s.getX.send(beside ? w / 2 + GAP + ears : menu ? GAP / 2 : -pill / 2);
   s.menuX.send(beside ? -w / 2 - GAP - ears - pill : -GAP / 2 - pill);
   for (const y of [s.getY, s.menuY]) y.send(beside ? drop : h + GAP);
   s.menuBig.send(menu ? 1 : 0);
-  const back = $(".to-menu");
+  const back = parts["to-menu"];
   back.style.pointerEvents = menu ? "" : "none";
   back.tabIndex = menu ? 0 : -1;
 
@@ -76,7 +87,14 @@ function settle() {
     if (before !== undefined) tell("view", v);
     beatSoon();
   }
+  root.classList.toggle("aside", aside && v === null);
   soon();
+}
+/** Makes way for the real app, or comes back to the middle. */
+export function stepAside(yes) {
+  if (aside === yes) return;
+  aside = yes;
+  settle();
 }
 
 function soon() {
@@ -97,6 +115,27 @@ function tick(t) {
   if (!grab && haze > 0) haze = Math.max(0, haze - 40 * by);
   place();
   if (busy || haze > 0) asked = requestAnimationFrame(tick);
+  else grind();
+}
+
+/* At rest the glass gets a lens of just its size; on the way it is only blurred. */
+const ground = new Map();
+function grind() {
+  if (!bends || look.behind !== PLAIN || wearing.flush) return;
+  const pill = pillHeight();
+  const [w, h] = [Math.round(s.w.to), Math.round(s.h.to)];
+  const name = `lens-${w}-${h}`;
+  if (!ground.has(name)) {
+    // A few sizes are kept; there are only so many cards.
+    lens(name, w, h, Math.min(h / 2, look.round), h > 100 ? { rim: 18, much: 30, blur: 11 } : { rim: 15, much: 22, blur: 4 });
+    ground.set(name, true);
+  }
+  if (!ground.has("lens-round")) {
+    lens("lens-round", pill, pill, pill / 2, { rim: 14, much: 20, blur: 4 });
+    ground.set("lens-round", true);
+  }
+  root.style.setProperty("--lens", `url(#${name})`);
+  root.classList.add("ground-glass");
 }
 
 /** Corners as they are cut in the Draft look, `inset` further in. */
@@ -107,16 +146,19 @@ function cut(w, h, r, inset = 0, shift = 0) {
   return points.map(([x, y]) => `${x + shift}px ${y}px`).join(", ");
 }
 
-let look = { round: 42, corner: "round", pen: 1 };
+let look = { round: 42, corner: "round", pen: 1, behind: "" };
 function place() {
   const [w, h] = [Math.max(0, s.w.at + s.wide.at), Math.max(0, s.h.at + s.tall.at)];
   const r = Math.min(h / 2, look.round);
-  const shell = $(".shell");
-  $(".hull").style.transform = `translate(${s.x.at}px, ${s.y.at}px)`;
+  const { shell } = parts;
+  const x = s.x.at + s.side.at;
+  const resting = s.w.still && s.h.still && !s.wide.at && !s.tall.at && !s.wide.to && !s.tall.to;
+  if (!resting) root.classList.remove("ground-glass");
+  parts.hull.style.transform = `translate(${x}px, ${s.y.at}px)`;
   [shell.style.width, shell.style.height, shell.style.transform] = [`${w}px`, `${h}px`, `translateX(${-w / 2}px)`];
   shell.style.setProperty("--r", `${r}px`);
   const side = (broad() - w) / 2;
-  const [skin, rim, inside] = [$(".skin").style, $(".rim").style, $(".inside").style];
+  const [skin, rim, inside] = [parts.skin.style, parts.rim.style, parts.inside.style];
   if (look.corner === "cut") {
     const c = r * (2 - Math.SQRT2);
     skin.clipPath = `polygon(${cut(w, h, c)})`;
@@ -127,14 +169,16 @@ function place() {
     skin.clipPath = rim.clipPath = "";
     inside.clipPath = `inset(0 ${side}px ${480 - h}px round ${top}px ${top}px ${r}px ${r}px)`;
   }
-  const moving = $(".moving").style;
+  const moving = parts.moving.style;
   moving.filter = haze > 0.1 ? `blur(${haze}px)` : "";
   moving.transform = Math.abs(s.slip.at) > 0.1 ? `translateX(${s.slip.at}px)` : "";
   const out = s.wide.at / 2;
-  $(".get").style.transform = `translate(${s.getX.at + s.x.at + out}px, ${s.getY.at + s.y.at}px)`;
+  const get = Math.max(0, s.getBig.at);
+  parts.get.style.transform = `translate(${s.getX.at + x + out}px, ${s.getY.at + s.y.at}px) scale(${get})`;
+  parts.get.style.visibility = get < 0.05 ? "hidden" : "";
   const big = Math.max(0, s.menuBig.at);
-  const back = $(".to-menu").style;
-  back.transform = `translate(${s.menuX.at + s.x.at - out}px, ${s.menuY.at + s.y.at}px) scale(${big})`;
+  const back = parts["to-menu"].style;
+  back.transform = `translate(${s.menuX.at + x - out}px, ${s.menuY.at + s.y.at}px) scale(${big})`;
   back.visibility = big < 0.05 ? "hidden" : "";
 }
 
@@ -233,15 +277,18 @@ function swipe(way) {
 }
 
 /* How it looks. */
-const KEEP = "look";
-let wearing = { look: "ink", weather: "", flush: false, own: {} };
+// "glass" is of this site alone: clear by day, dark by night. The others are of the app.
+const KEEP = "worn";
+export const PLAIN = "glass";
+let wearing = { look: PLAIN, weather: "", flush: false, own: {} };
 let chosen = false;
 let borrowed = null;
 export const worn = () => wearing;
 
 function wear(next) {
   wearing = { ...wearing, ...next };
-  root.dataset.look = wearing.look;
+  // A colour of one's own is a body, and glass has none.
+  root.dataset.look = wearing.own["--top"] && wearing.look === PLAIN ? "ink" : wearing.look;
   root.dataset.weather = wearing.weather;
   root.dataset.flush = String(wearing.flush);
   for (const name of ["--top", "--bottom", "--accent", "--round", "--corner"]) {
@@ -256,7 +303,8 @@ function wear(next) {
     else root.style.removeProperty(name);
   }
   const css = getComputedStyle(root);
-  look = { round: Number.parseFloat(css.getPropertyValue("--round")), corner: css.getPropertyValue("--corner").trim(), pen: Number.parseFloat(css.getPropertyValue("--pen")) };
+  look = { round: Number.parseFloat(css.getPropertyValue("--round")), corner: css.getPropertyValue("--corner").trim(), pen: Number.parseFloat(css.getPropertyValue("--pen")), behind: root.dataset.look };
+  if (look.behind !== PLAIN || wearing.flush) root.classList.remove("ground-glass");
   root.dataset.corner = look.corner;
   settle();
   tell("look", wearing);
@@ -479,13 +527,15 @@ function todo() {
 const FAR = 56;
 const FAST = 520;
 function hands() {
-  const hull = $(".hull");
+  const { hull, light } = parts;
+  // Where the pointer was when the menu came to it by itself.
+  let sprung = null;
   const enter = (e) => {
     if (e.pointerType !== "mouse") return;
     over = true;
     invited = false;
     clearTimeout(timer);
-    if (!view()) timer = setTimeout(() => open("menu"), 110);
+    if (!view()) timer = setTimeout(() => ((sprung = { x: e.clientX, y: e.clientY, at: performance.now() }), open("menu")), 110);
   };
   const leave = (e) => {
     if (e.pointerType !== "mouse") return;
@@ -504,12 +554,18 @@ function hands() {
     if (e.button || e.target.closest("input, .lyrics")) return;
     grab = { id: e.pointerId, x: e.clientX, y: e.clientY, side: null, dx: 0, dy: 0, vx: 0, vy: 0, at: performance.now() };
     dragged = false;
+    // It gives a little under the finger.
+    if (!calm.matches && !e.target.closest("a, .card button")) (s.wide.send(view() ? -8 : -10), s.tall.send(view() ? -5 : -2.5), soon());
   });
   addEventListener("pointermove", (e) => {
+    if (over && e.pointerType === "mouse") {
+      const box = parts.shell.getBoundingClientRect();
+      light.style.transform = `translate(${e.clientX - box.left}px, ${e.clientY - box.top}px)`;
+    }
     if (!grab) {
       // It leans a little towards the pointer.
       if (!over || e.pointerType !== "mouse" || calm.matches) return;
-      const box = $(".shell").getBoundingClientRect();
+      const box = parts.shell.getBoundingClientRect();
       s.x.send(rubber(Math.max(-1, Math.min(1, ((e.clientX - box.left) / box.width) * 2 - 1)) * 6, 5));
       return soon();
     }
@@ -557,14 +613,32 @@ function hands() {
   };
   addEventListener("pointerup", drop);
   addEventListener("pointercancel", drop);
-  // A drag that ends on a link is not a click on it.
+  // A drag that ends on a link is not a click on it. Nor is a click that was
+  // meant for the bar, when the menu has opened under the pointer meanwhile.
   root.addEventListener("click", (e) => {
-    if (!dragged) return;
+    const meant = sprung && e.detail && performance.now() - sprung.at < 500 && Math.hypot(e.clientX - sprung.x, e.clientY - sprung.y) < 8;
+    sprung = null;
+    if (!dragged && !meant) return;
     dragged = false;
     e.preventDefault();
     e.stopPropagation();
   }, true);
   hull.addEventListener("dragstart", (e) => e.preventDefault());
+
+  // One light goes from link to link, instead of each having its own.
+  const [menu, marker] = [card("menu"), $(".marker")];
+  const mark = (a, now) => {
+    marker.classList.toggle("on", !!a);
+    if (!a) return;
+    if (now) marker.classList.add("still");
+    [marker.style.width, marker.style.height] = [`${a.offsetWidth}px`, `${a.offsetHeight}px`];
+    marker.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+    if (now) (void marker.offsetWidth, marker.classList.remove("still"));
+  };
+  const home = () => $("[aria-current]", menu);
+  for (const what of ["pointerover", "focusin"]) menu.addEventListener(what, (e) => mark(e.target.closest("a") ?? home()));
+  menu.addEventListener("pointerleave", () => mark(home()));
+  events.addEventListener("view", (e) => e.detail === "menu" && mark(home(), true));
 
   let [wheeled, quiet] = [0, 0];
   hull.addEventListener("wheel", (e) => {
@@ -623,9 +697,13 @@ export function atPage() {
   settle();
   howFar();
 }
+const ring = $(".read .full");
+let read = -1;
 function howFar() {
   const long = document.documentElement.scrollHeight - innerHeight;
-  $(".read .full").style.setProperty("--used", long > 0 ? Math.min(100, (scrollY / long) * 100).toFixed(2) : 0);
+  const now = long > 0 ? Math.round(Math.min(1, scrollY / long) * 200) / 2 : 0;
+  // Half a hundredth is less than one can see on a ring this small.
+  if (now !== read) ring.style.strokeDasharray = `${(read = now)} 200`;
 }
 
 export function startIsle() {
@@ -642,7 +720,7 @@ export function startIsle() {
   todo();
   s.y.set(-70);
   wear({});
-  for (const n of ["w", "h", "getX", "getY", "menuX", "menuY", "menuBig"]) s[n].set(s[n].to);
+  for (const n of ["w", "h", "side", "getX", "getY", "getBig", "menuX", "menuY", "menuBig"]) s[n].set(s[n].to);
   addEventListener("scroll", howFar, { passive: true });
   addEventListener("resize", () => (howFar(), settle()));
   addEventListener("offline", () => news({ title: "You are offline", note: "This page still works", sign: "alert", hue: "var(--wait)" }));

@@ -2,10 +2,12 @@
 // What happens on the desktop shows on the island, and the other way round.
 import { terminal, tries, windows } from "./desk.js";
 import { load, run, sizeOn, verdict } from "./island.js";
-import { calm } from "./motion.js";
+import { stepAside } from "./isle.js";
+import { calm, spot } from "./motion.js";
 import { sea } from "./sea.js";
 
 const MARGIN = 8;
+const idle = () => new Promise((r) => ("requestIdleCallback" in window ? requestIdleCallback(r, { timeout: 1200 }) : setTimeout(r, 120)));
 
 export function real(scroll, signal) {
   const desk = document.querySelector(".desk");
@@ -22,12 +24,11 @@ export function real(scroll, signal) {
   windows(stage);
 
   // Two islands on one spot is one too many: the menu makes room for the app.
-  const menu = document.querySelector("#isle");
   scroll.on(() => {
-    const box = desk.getBoundingClientRect();
-    menu.classList.toggle("tucked", box.top < 58 && box.bottom > 240);
+    const box = spot(desk);
+    stepAside(box.top < 58 && box.bottom > 240);
   });
-  signal.addEventListener("abort", () => menu.classList.remove("tucked"));
+  signal.addEventListener("abort", () => stepAside(false));
 
   const small = () => stage.clientWidth < 600;
   const scale = sizeOn(stage);
@@ -183,6 +184,8 @@ export function real(scroll, signal) {
   scroll.reach(desk, 2, async () => {
     try {
       it = await load("/assets/island.wasm");
+      // Starting it takes a while, so it waits for a moment when nothing moves.
+      await idle();
       if (signal.aborted) return;
       app = run(it, stage, frame, moved, signal);
       ready();

@@ -1,7 +1,8 @@
 // Starts what every page has, once, and what a page has of its own each time it
 // is shown. Going to another page changes its words; the sky and the island stay.
+import { glideTo, halt, startGlide } from "./glide.js";
 import { atPage, startIsle } from "./isle.js";
-import { calm, follow } from "./motion.js";
+import { calm, follow, spot } from "./motion.js";
 import { real } from "./real.js";
 import { marks, startShow } from "./show.js";
 import { letSink, startSky, turnTo } from "./sky.js";
@@ -19,7 +20,7 @@ function hours(scroll) {
   scroll.on(() => {
     let time = Number(parts[0].dataset.time);
     for (const part of parts.slice(1)) {
-      const x = Math.min(1, Math.max(0, 1.5 - (2 * part.getBoundingClientRect().top) / innerHeight));
+      const x = Math.min(1, Math.max(0, 1.5 - (2 * spot(part).top) / innerHeight));
       time += (Number(part.dataset.time) - time) * x * x * (3 - 2 * x);
     }
     turnTo(time);
@@ -50,6 +51,7 @@ function begin(first) {
 startSky(Number(document.body.dataset.time));
 startIsle();
 startShow();
+startGlide();
 begin(true);
 
 /* Going on without a new page, where the browser can. */
@@ -82,6 +84,7 @@ async function go(url, { back = false, y = 0 } = {}) {
     history.pushState({ y: 0 }, "", url);
   }
   const swap = () => {
+    halt();
     gone.abort();
     for (const part of ["main", "footer"]) $(part).replaceWith(document.adoptNode(next.querySelector(part)));
     document.title = next.title;
@@ -111,9 +114,12 @@ document.addEventListener("click", (e) => {
   const a = e.target.closest?.("a[href]");
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !ours(a)) return;
   if (a.pathname === location.pathname) {
-    if (a.hash || a.closest("#isle") === null) return;
+    const there = a.hash && document.getElementById(a.hash.slice(1));
+    if (there ? a.matches(".skip") : a.closest("#isle") === null) return;
     e.preventDefault();
-    return scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+    if (there) history.pushState({ y: scrollY }, "", a.hash);
+    // The island hangs over the top, so there is room left for it.
+    return glideTo(there ? there.getBoundingClientRect().top + scrollY - 110 : 0);
   }
   e.preventDefault();
   clearTimeout(kept);

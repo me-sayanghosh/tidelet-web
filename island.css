@@ -18,6 +18,29 @@
 [data-look="sherbet"] { --top: #fff0f3; --bottom: #ffdfe0; --accent: #c92a63; --on: 66 20 38; --rim: rgb(201 42 99 / 0.2); --pen: 1px; --round: 42; --corner: round; --behind: none; }
 [data-look="contrast"] { --top: #000; --bottom: #000; --accent: #ffe14d; --on: 255 255 255; --rim: #fff; --pen: 2px; --round: 42; --corner: round; --behind: none; }
 
+/* The look of this site alone: thick clear glass. By day it is light and its
+   words are dark, by night the other way round, as the ink of the page is. */
+[data-look="glass"] {
+  --top: rgb(255 255 255 / 0.5); --bottom: rgb(255 255 255 / 0.32); --accent: #0a6f86; --on: 6 20 46; --pen: 1.25px; --round: 42; --corner: round;
+  --behind: blur(20px) saturate(185%);
+  --rim: linear-gradient(155deg, #fff, rgb(255 255 255 / 0.42) 28%, rgb(255 255 255 / 0.2) 55%, rgb(255 255 255 / 0.85));
+  --ring: inset 0 1.2px 0.6px #fff, inset 0 -1px 0.8px rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.36);
+  --inner: inset 0 10px 18px -10px rgb(255 255 255 / 0.9), inset 0 -12px 20px -14px rgb(255 255 255 / 0.75), inset 0 0 0 0.5px rgb(6 20 46 / 0.05);
+  --fall: 0 1px 2px rgb(8 34 74 / 0.12), 0 10px 30px -6px rgb(8 34 74 / 0.26);
+  --shine: rgb(255 255 255 / 0.6);
+  --lit: rgb(255 255 255 / 0.62);
+}
+[data-ink="light"] [data-look="glass"] {
+  --top: rgb(38 44 78 / 0.46); --bottom: rgb(14 17 40 / 0.6); --accent: #8be6d8; --on: 255 255 255;
+  --behind: blur(20px) saturate(180%) brightness(0.86);
+  --rim: linear-gradient(155deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.16) 28%, rgb(255 255 255 / 0.07) 58%, rgb(255 255 255 / 0.42));
+  --ring: inset 0 1.2px 0.6px rgb(255 255 255 / 0.5), inset 0 -1px 0.8px rgb(255 255 255 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  --inner: inset 0 12px 20px -14px rgb(255 255 255 / 0.4), inset 0 -14px 24px -18px rgb(255 255 255 / 0.3);
+  --fall: 0 1px 2px rgb(0 0 10 / 0.3), 0 14px 38px -8px rgb(0 0 14 / 0.6);
+  --shine: rgb(255 255 255 / 0.2);
+  --lit: rgb(255 255 255 / 0.16);
+}
+
 /* What each look has on its ground, and the weather behind an open card. */
 .ground, .ground::before, .ground::after, .weather { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
 .ground::before, .ground::after { content: ""; }
@@ -84,7 +107,7 @@
   --good: #3ddc84;
   --wait: #ffb454;
   --bad: #ff6f69;
-  --sea: #72dccb;
+  --sheet: var(--bottom);
   position: fixed; z-index: 50; left: 50%; top: env(safe-area-inset-top); width: 0; height: 0;
   contain: layout size style;
   color: var(--words); font-size: 14px; font-weight: 500; line-height: 1.3;
@@ -94,11 +117,26 @@
 #isle svg { display: block; flex: none; }
 #isle :focus-visible { outline: 2px solid var(--words); outline-offset: -3px; }
 .js #isle:not(.ready) { visibility: hidden; }
+#isle[data-look="glass"] { --sheet: #fff; }
+[data-ink="light"] #isle[data-look="glass"], #isle[data-look="pane"] { --sheet: #1a2036; }
+/* On a pale body, signs that glow by night would be too faint. */
+:root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --good: #08713c; --wait: #934a00; --bad: #b3262e; }
 
 .hull, .bubble { position: absolute; left: 0; top: 0; will-change: transform; }
 .hull { width: 0; height: 0; }
 .shell { position: absolute; left: 0; top: 0; will-change: transform; contain: layout size style; }
+.shell::before { content: ""; position: absolute; inset: 0; border-radius: var(--r, 18px); box-shadow: var(--fall, 0 0 #0000); }
 .skin { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r, 18px); background: linear-gradient(var(--top), var(--bottom)); backdrop-filter: var(--behind); }
+.skin::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--inner, 0 0 #0000); }
+/* Once it rests, its rim bends what is behind it: src/lens.js. */
+#isle.ground-glass .skin { backdrop-filter: var(--lens) saturate(185%); }
+#isle.ground-glass .bubble::before { backdrop-filter: url(#lens-round) saturate(185%); }
+[data-ink="light"] #isle.ground-glass .skin { backdrop-filter: var(--lens) saturate(180%) brightness(0.86); }
+[data-ink="light"] #isle.ground-glass .bubble::before { backdrop-filter: url(#lens-round) saturate(180%) brightness(0.86); }
+.lenses { position: absolute; }
+/* A light that goes along with the pointer. */
+.light { position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, var(--shine, rgb(var(--on) / 0.1)), transparent); opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+.hull:hover .light { opacity: 1; }
 .rim { position: absolute; inset: 0; border-radius: inherit; padding: var(--pen); background: var(--rim); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 #isle[data-corner="cut"] .rim { mask: none; }
 /* Set flush against the edge, the island flows into it. */
@@ -112,10 +150,13 @@
 .moving { position: absolute; inset: 0; }
 
 .bubble { display: grid; place-items: center; width: var(--pill); height: var(--pill); color: var(--words); }
-.bubble::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(var(--top), var(--bottom)); box-shadow: inset 0 0 0 var(--pen) var(--rim); backdrop-filter: var(--behind); transition: transform 0.25s; }
+.bubble::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(var(--top), var(--bottom)); box-shadow: var(--ring, inset 0 0 0 var(--pen) var(--rim)), var(--fall, 0 0 #0000); backdrop-filter: var(--behind); transition: transform 0.45s var(--pop); }
 .bubble::after { content: ""; position: absolute; inset: -5px; }
 .bubble > svg { position: relative; }
-.bubble:hover::before { transform: scale(1.1); }
+.bubble:hover::before { transform: scale(1.12); }
+.bubble:active::before { transform: scale(0.94); }
+.bubble > svg { transition: translate 0.4s var(--pop); }
+.get:hover > svg { translate: 0 1.5px; }
 #isle .bubble:focus-visible { outline-color: var(--ink); outline-offset: 2px; border-radius: 50%; }
 #isle[data-corner="cut"] .bubble::before {
   border-radius: 0;
@@ -132,6 +173,11 @@
 
 #isle .bar { display: flex; align-items: center; gap: 9px; width: 204px; height: var(--pill); padding: 0 9px 0 11px; white-space: nowrap; }
 .bar .here { font-weight: 600; letter-spacing: -0.01em; }
+/* In the corner it is a round button with the mark of the app. */
+.bar > svg { transition: translate 0.45s cubic-bezier(0.2, 1.1, 0.4, 1); }
+.bar .here, .bar .end { transition: opacity 0.2s, filter 0.2s; }
+.aside .bar :is(.here, .end) { opacity: 0; filter: blur(5px); }
+.aside .bar > svg { translate: 81px; }
 .bar .end { display: grid; place-items: center end; margin-left: auto; }
 .bar .end > * { grid-area: 1 / 1; opacity: 0; transition: opacity 0.25s; }
 .bar .end > .on { opacity: 1; }
@@ -152,14 +198,25 @@
 /* Menu */
 [data-card="menu"] { padding: 14px 14px 12px; }
 [data-card="menu"] ul { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0; padding: 0; list-style: none; }
-[data-card="menu"] a { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px; border-radius: 18px; color: var(--words); text-decoration: none; transition: background 0.2s; }
-[data-card="menu"] a:hover { background: rgb(var(--on) / 0.12); }
-[data-card="menu"] a[aria-current] { background: rgb(var(--on) / 0.18); }
+[data-card="menu"] a { position: relative; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px; border-radius: 28px; color: var(--words); text-decoration: none; }
+[data-card="menu"] a > svg { transition: scale 0.4s var(--pop); }
+[data-card="menu"] a:hover > svg { scale: 1.14; }
+[data-card="menu"] a:active > * { opacity: 0.7; }
+.marker { position: absolute; left: 0; top: 0; border-radius: 28px; background: var(--lit, rgb(var(--on) / 0.17)); box-shadow: var(--ring, 0 0 #0000); opacity: 0; transition: transform 0.42s cubic-bezier(0.22, 1.2, 0.36, 1), width 0.3s, height 0.3s, opacity 0.2s; }
+.marker.on { opacity: 1; }
+.marker.still { transition: none; }
+/* Its links come up one after the other. */
+[data-card="menu"].on :is(li, .tray) { animation: rises 0.5s cubic-bezier(0.2, 1.1, 0.4, 1) backwards; }
+[data-card="menu"].on li:nth-child(n + 3) { animation-delay: 0.035s; }
+[data-card="menu"].on li:nth-child(n + 5) { animation-delay: 0.07s; }
+[data-card="menu"].on .tray { animation-delay: 0.105s; }
+@keyframes rises { from { opacity: 0; transform: translateY(12px); } }
 [data-card="menu"] b { display: block; font-size: 16px; font-weight: 620; letter-spacing: -0.01em; }
 [data-card="menu"] small { display: block; font-size: 12.5px; color: var(--dim); white-space: nowrap; }
 .tray { display: flex; align-items: center; gap: 2px; margin-top: 8px; padding: 0 2px 0 14px; }
 .tray span { margin-right: auto; font-size: 13px; color: var(--dim); }
-.tray button { display: grid; place-items: center; width: 44px; height: 40px; border-radius: 14px; opacity: 0.85; transition: background 0.2s; }
+.tray button { display: grid; place-items: center; width: 44px; height: 40px; border-radius: 20px; opacity: 0.85; transition: background 0.2s, scale 0.35s var(--pop); }
+.tray button:active { scale: 0.88; }
 .tray button:hover { opacity: 1; background: rgb(var(--on) / 0.14); }
 
 /* Music */
@@ -176,7 +233,7 @@
 @keyframes fresh { from { opacity: 0.2; filter: blur(6px); transform: scale(0.9); } }
 #isle .words-on { display: grid; place-items: center; top: 33px; right: 50px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, rgb(var(--on) / 0.13) 15.5px, transparent 16px); }
 #isle .words-on:hover { background: radial-gradient(circle, rgb(var(--on) / 0.24) 15.5px, transparent 16px); }
-#isle .words-on[aria-pressed="true"] { color: var(--top); background: radial-gradient(circle, rgb(var(--on) / 0.92) 15.5px, transparent 16px); }
+#isle .words-on[aria-pressed="true"] { color: var(--sheet); background: radial-gradient(circle, rgb(var(--on) / 0.92) 15.5px, transparent 16px); }
 [data-card="music"] > .bars { top: 40px; right: 22px; }
 .deck { left: 22px; right: 22px; top: 94px; transition: transform 0.4s cubic-bezier(0.2, 1.1, 0.4, 1); }
 .seek { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; font-size: 12px; font-weight: 550; color: var(--dim); font-variant-numeric: tabular-nums; }
@@ -199,8 +256,6 @@
 #isle input[type="range"]::-moz-range-thumb { width: 1px; border: 0; opacity: 0; }
 .verse { left: 22px; right: 22px; top: 214px; text-align: center; transition: opacity 0.2s; }
 .verse p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* On a light body the colour of a cover is too pale to read. */
-#isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; }
 .verse .now { font-size: 16px; font-weight: 680; line-height: 24px; color: color-mix(in oklab, var(--song, var(--accent)) var(--pure, 100%), rgb(var(--on))); }
 .verse .next { font-size: 14px; font-weight: 560; color: rgb(var(--on) / 0.62); }
 .verse.fresh { animation-duration: 0.3s; }
@@ -247,9 +302,8 @@
 #isle .pair button { height: 40px; border-radius: 20px; font-size: 15px; font-weight: 620; background: rgb(var(--on) / 0.16); transition: scale 0.2s, background 0.2s; }
 #isle .pair button:hover { background: rgb(var(--on) / 0.26); }
 #isle .pair button:active { scale: 0.95; }
-#isle .pair .yes { background: rgb(var(--on) / 0.95); color: var(--bottom); }
+#isle .pair .yes { background: rgb(var(--on) / 0.95); color: var(--sheet); }
 #isle .pair .yes:hover { background: rgb(var(--on)); }
-#isle[data-look="pane"] .pair .yes { color: #1c232d; }
 .done p, .which p { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: rgb(var(--on) / 0.85); }
 .which p { margin: 14px 0 16px; font-size: 15px; line-height: 1.4; }
 
@@ -268,7 +322,7 @@
 [data-card="todo"] ul { margin: 8px 0 0; padding: 0; list-style: none; }
 #isle [data-card="todo"] li button { display: flex; align-items: center; gap: 12px; width: 100%; height: 36px; text-align: left; font-size: 15px; }
 .tick { position: relative; display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.8px rgb(var(--on) / 0.4); transition: background 0.2s, box-shadow 0.2s, scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
-.tick svg { opacity: 0; scale: 0.4; transition: opacity 0.17s, scale 0.3s; color: var(--bottom); }
+.tick svg { opacity: 0; scale: 0.4; transition: opacity 0.17s, scale 0.3s; color: var(--sheet); }
 [aria-checked="true"] .tick { background: var(--accent); box-shadow: none; scale: 1.08; }
 [aria-checked="true"] .tick svg { opacity: 1; scale: 1; }
 .task { background: linear-gradient(currentColor 0 0) 0 55% / 0 1.5px no-repeat; transition: background-size 0.35s, opacity 0.25s; }
@@ -281,7 +335,7 @@
 .say b { display: block; overflow: hidden; font-size: 16px; font-weight: 640; white-space: nowrap; text-overflow: ellipsis; }
 .say small { display: block; font-size: 13.5px; color: var(--hue); }
 .more { display: flex; align-items: center; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-#isle .more button { height: 34px; padding: 0 16px; border-radius: 17px; font-size: 14px; font-weight: 620; background: rgb(var(--on) / 0.95); color: var(--bottom); }
+#isle .more button { height: 34px; padding: 0 16px; border-radius: 17px; font-size: 14px; font-weight: 620; background: rgb(var(--on) / 0.95); color: var(--sheet); }
 .slim[data-card="news"] { gap: 9px; height: 41px; padding: 0 18px; }
 .slim .sign { width: 20px !important; height: 20px !important; }
 .slim .sign::before, .slim .say small { display: none; }
@@ -302,12 +356,9 @@
 /* Without script, the menu is a plain row of links. */
 html:not(.js) #isle { display: flex; justify-content: center; left: 0; width: 100%; height: auto; padding: 8px; contain: none; }
 html:not(.js) :is(.hull, .inside, .moving, .card[data-card="menu"]) { position: static; width: auto; height: auto; contain: none; }
-html:not(.js) .hull { background: #101114; border-radius: 20px; }
+html:not(.js) .hull { background: linear-gradient(var(--top), var(--bottom)); border-radius: 20px; }
 html:not(.js) .card[data-card="menu"] { opacity: 1; visibility: visible; filter: none; translate: none; scale: 1; padding: 4px 8px; }
 html:not(.js) .card[data-card="menu"] ul { display: flex; flex-wrap: wrap; justify-content: center; }
 html:not(.js) .card[data-card="menu"] a { height: 36px; }
 html:not(.js) :is(.shell, .bar, .bubble, .tray, .card:not([data-card="menu"]), #isle a svg, #isle small) { display: none; }
 
-/* It makes room while the real app is right below it. */
-#isle { transition: translate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
-#isle.tucked:not(:focus-within) { translate: 0 -130px; }

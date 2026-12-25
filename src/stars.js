@@ -23,6 +23,30 @@ export function stars(canvas, signal) {
   const sky = Array.from({ length: ALL }, () => [chance(), chance(), 0.35 + 0.65 * chance()]);
   let [read, asked] = [0, 0];
 
+  // Eight thousand dots are too many to draw in every picture. They hang in a few
+  // layers, the bright ones nearer, and only the layers move.
+  const DEEP = 5;
+  const layers = Array.from({ length: DEEP }, () => document.createElement("canvas"));
+  let [made, hung] = ["", 0];
+  const depth = (light) => Math.min(DEEP - 1, Math.floor(((light - 0.35) / 0.65) * DEEP));
+  /** Hangs up the dots until there are `many`. */
+  const hang = (many, w, low, dot, dense) => {
+    const size = [w, low, dot, dense].join();
+    if (made !== size) {
+      made = size;
+      hung = MARK.length;
+      for (const l of layers) [l.width, l.height] = [Math.round(w * dense), Math.round(low * dense)];
+    }
+    const pens = layers.map((l) => l.getContext("2d"));
+    for (const pen of pens) (pen.setTransform(dense, 0, 0, dense, 0, 0), (pen.fillStyle = "#c9d6ff"));
+    for (; hung < many; hung++) {
+      const [x, y, light] = sky[hung];
+      const pen = pens[depth(light)];
+      pen.globalAlpha = light * (1 - 4.5 * Math.max(0, y - 0.8));
+      pen.fillRect(x * w, y * low, dot, dot);
+    }
+  };
+
   const draw = () => {
     asked = 0;
     const [w, h, dense] = [canvas.clientWidth, canvas.clientHeight, Math.min(2, devicePixelRatio || 1)];
@@ -37,11 +61,16 @@ export function stars(canvas, signal) {
     const rest = part(p, 0.57, 0.63);
     const [dot, low, drift] = [w < 700 ? 1.1 : 1.5, h * (w < 860 ? 0.5 : 0.62), (p - 0.5) * 60];
 
-    on.fillStyle = "#c9d6ff";
-    for (let i = MARK.length; i < ALL * out; i++) {
-      const [x, y, light] = sky[i];
-      on.globalAlpha = light * (0.75 - 0.4 * drawn) * (1 - 4.5 * Math.max(0, y - 0.8));
-      on.fillRect((((x * w + drift * light) % w) + w) % w, y * low, dot, dot);
+    const came = part(p, 0.12, 0.32);
+    if (came) {
+      hang(ALL * came, w, low, dot, dense);
+      // On the way back they do not come down one by one, but fade together.
+      on.globalAlpha = (0.75 - 0.4 * drawn) * (1 - part(p, 0.88, 1)) * Math.min(1, (ALL * came) / hung);
+      layers.forEach((l, i) => {
+        const x = (((drift * (0.35 + (0.65 * (i + 0.5)) / DEEP)) % w) + w) % w;
+        on.drawImage(l, x, 0, w, low);
+        on.drawImage(l, x - w, 0, w, low);
+      });
     }
 
     const size = Math.min(w * 0.62, low * 0.86);
