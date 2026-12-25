@@ -90,7 +90,7 @@ def play(n, text, says, cls="play", more=""):
 
 CARDS = [
     (40, "Music", "Whatever plays, in any app or browser. Skip, seek, change the volume, read along with the lyrics."),
-    (41, "Claude Code and Codex", "Which session works, which one waits for you, and how much of your limits is left."),
+    (41, "Claude Code and Codex", "Every open session of Claude Code by name: which works, which waits for you, and how much of your limits is left."),
     (42, "Focus", "Rounds of work and rest, timers and a stopwatch. Your music can pause for the breaks."),
     (43, "To-do", "A short list for today. Tasks can come back every day."),
     (44, "Shelf", "Drop files here and pick them up later, in any window."),
@@ -214,7 +214,7 @@ page("privacy/index.html", "Privacy: Tidelet", "What the Tidelet app and this we
       <p class="lead">Tidelet has no accounts, no ads and no tracking. The app never sends anything about you to its maker.</p>
       <p>Last changed on 25 December 2026.</p>
       <h2>The app</h2>
-      <p>What it shows stays on your computer. Copied texts, replies of AI tools and their questions are kept in memory and never saved. Your settings, to-do list, note and the list of files on the shelf are saved in your own user folder, and you can delete them at any time. The <a href="{GUIDE}#where-its-files-are">guide says where they are</a>.</p>
+      <p>What it shows stays on your computer. Copied texts, replies of AI tools and their questions are kept in memory and never saved. Your settings, to-do list, note and the list of files on the shelf are saved in your own user folder, and you can delete them at any time. To name your open sessions of Claude Code, it reads the list that Claude Code keeps on your computer, and you can turn that off. The <a href="{GUIDE}#where-its-files-are">guide says where they are</a>.</p>
       <p>It asks your system whether an app uses the microphone. It never listens itself.</p>
       <h2>When it uses the network</h2>
       <p>Only these do, and each is off until you turn it on:</p>
