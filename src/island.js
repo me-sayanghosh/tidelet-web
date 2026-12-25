@@ -99,7 +99,7 @@ export function run(it, stage, frame, moved = () => {}, signal = undefined) {
       place(canvas, s.x, s.y, s.w, s.h);
       place(grip, s.x + s.solid.x, s.y + s.solid.y, s.solid.w, s.solid.h);
       grip.dataset.open = s.open;
-      moved({ x: s.x + s.solid.x, y: s.y + s.solid.y, w: s.solid.w, h: s.solid.h });
+      moved({ x: s.x + s.solid.x, y: s.y + s.solid.y, w: s.solid.w, h: s.solid.h }, s);
     }
     const p = look(it, SETTINGS);
     if (frame.hidden === p.shown) {
@@ -221,7 +221,7 @@ export function run(it, stage, frame, moved = () => {}, signal = undefined) {
   }
 
   document.addEventListener("pointerdown", (e) => {
-    if (e.target === grip || !look(it, ISLAND).open || e.target.closest("[data-play]")) return;
+    if (e.target === grip || !look(it, ISLAND).open || e.target.closest("[data-play], [data-make]")) return;
     it.blurred();
     soon();
   }, { signal });
