@@ -632,7 +632,8 @@ function hands() {
     if (!a) return;
     if (now) marker.classList.add("still");
     [marker.style.width, marker.style.height] = [`${a.offsetWidth}px`, `${a.offsetHeight}px`];
-    marker.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+    const { offsetLeft: x, offsetTop: y } = a.parentElement;
+    marker.style.transform = `translate(${x}px, ${y}px)`;
     if (now) (void marker.offsetWidth, marker.classList.remove("still"));
   };
   const home = () => $("[aria-current]", menu);
