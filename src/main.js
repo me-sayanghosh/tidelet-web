@@ -1,89 +1,132 @@
-import { load, run } from "./island.js";
-import { DOWNLOADS, systemOf } from "./system.js";
-import { water } from "./water.js";
+// Starts what every page has, once, and what a page has of its own each time it
+// is shown. Going to another page changes its words; the sky and the island stay.
+import { atPage, startIsle } from "./isle.js";
+import { calm, follow } from "./motion.js";
+import { real } from "./real.js";
+import { marks, startShow } from "./show.js";
+import { letSink, startSky, turnTo } from "./sky.js";
+import { startStory } from "./story.js";
+import { studio } from "./studio.js";
+import { systemOf } from "./system.js";
 
 const $ = (what) => document.querySelector(what);
-const all = (what) => document.querySelectorAll(what);
-
 const system = systemOf({ userAgent: navigator.userAgent, platform: navigator.userAgentData?.platform || navigator.platform, touch: navigator.maxTouchPoints });
-if (system) {
-  const [says, to] = DOWNLOADS[system];
-  const main = $("#get");
-  [main.textContent, main.href] = [says, to];
-  $(`#${system}`)?.classList.add("yours");
-}
+let gone = new AbortController();
 
-const stage = $("#stage");
-const mini = $("#mini");
-const sea = water($("#sea"));
-const small = matchMedia("(max-width: 700px)");
-
-const moved = (box) => {
-  sea(box);
-  // The little screen in "Put it where you want" shows where it is.
-  const [w, h] = [stage.clientWidth, stage.clientHeight];
-  const s = mini.style;
-  mini.parentElement.style.aspectRatio = Math.max(w / h, 0.8);
-  [s.left, s.top] = [`${(box.x / w) * 100}%`, `${(box.y / h) * 100}%`];
-  [s.width, s.height] = [`${(box.w / w) * 100}%`, `${(box.h / h) * 100}%`];
-};
-
-// Until it is here, there is only a low bank in the water.
-const first = () => {
-  const [w, h] = [stage.clientWidth, stage.clientHeight];
-  moved(small.matches ? { x: w / 2 - 60, y: h - 30, w: 120, h: 16 } : { x: w * 0.77 - 60, y: h * 0.42 - 8, w: 120, h: 16 });
-};
-first();
-
-try {
-  const it = await load("assets/island.wasm");
-  const island = run(it, stage, $("#settings"), moved);
-  const [TOP, BOTTOM, BESIDE, MUSIC] = [10, 12, 18, 40];
-  if (small.matches) {
-    // At the top of a phone it would lie on the name of the page.
-    island.play(BOTTOM);
-  } else {
-    // It starts beside the first words, and makes way when the page is read on.
-    // Whoever puts it somewhere has it stay there.
-    let [free, beside] = [true, false];
-    const follow = () => {
-      const now = scrollY < innerHeight * 0.35;
-      if (!free || now === beside) return;
-      beside = now;
-      island.close();
-      island.play(now ? BESIDE : TOP);
-    };
-    follow();
-    if (beside) island.play(MUSIC);
-    addEventListener("scroll", follow, { passive: true });
-    const stay = () => (free = false);
-    $("[data-grip]").addEventListener("pointerdown", stay);
-    for (const b of all(".place")) b.addEventListener("click", stay);
-  }
-  for (const b of all("[data-play]")) {
-    b.addEventListener("click", () => {
-      island.play(Number(b.dataset.play));
-      if (b.dataset.says) $("#said").textContent = b.dataset.says;
-      if (b.matches("[data-theme]")) for (const other of all("[data-theme]")) other.setAttribute("aria-pressed", String(other === b));
-    });
-    b.disabled = false;
-  }
-  document.documentElement.classList.add("afloat");
-} catch (e) {
-  // Without it, the page still says all there is to say.
-  document.documentElement.classList.add("aground");
-  console.warn("The island could not be started:", e);
-}
-
-for (const b of all("[data-copy]")) {
-  b.addEventListener("click", async () => {
-    const text = b.parentElement.querySelector("code").textContent.trim();
-    try {
-      await navigator.clipboard.writeText(text);
-      b.textContent = "Copied";
-    } catch {
-      b.textContent = "Select it and copy";
+/** On the first page the hour goes with the scrolling: each part has its own. */
+function hours(scroll) {
+  const parts = [...document.querySelectorAll("main > [data-time]")];
+  scroll.on(() => {
+    let time = Number(parts[0].dataset.time);
+    for (const part of parts.slice(1)) {
+      const x = Math.min(1, Math.max(0, 1.5 - (2 * part.getBoundingClientRect().top) / innerHeight));
+      time += (Number(part.dataset.time) - time) * x * x * (3 - 2 * x);
     }
-    setTimeout(() => (b.textContent = "Copy"), 1800);
+    turnTo(time);
   });
 }
+
+function begin(first) {
+  gone.abort();
+  gone = new AbortController();
+  const { signal } = gone;
+  const scroll = follow(signal);
+  const home = !!$(".hero");
+  atPage();
+  letSink(!home);
+  if (home) hours(scroll);
+  else turnTo(Number(document.body.dataset.time), first);
+  if (home) startStory(scroll, signal);
+  if ($(".desk")) real(scroll, signal);
+  if ($(".dials")) studio(scroll, signal);
+  if (system && $(`#os-${system}`)) $(`#os-${system}`).checked = true;
+  if ($(".pick") && location.hash) {
+    const asked = $(`#os-${location.hash.slice(1)}`);
+    if (asked) asked.checked = true;
+  }
+  marks();
+}
+
+startSky(Number(document.body.dataset.time));
+startIsle();
+startShow();
+begin(true);
+
+/* Going on without a new page, where the browser can. */
+const pages = new Map();
+const fetched = (path) => {
+  if (!pages.has(path)) {
+    pages.set(path, fetch(path).then((r) => {
+      if (!r.ok || !r.headers.get("content-type")?.includes("html")) throw new Error(`${path}: ${r.status}`);
+      return r.text();
+    }));
+    pages.get(path).catch(() => pages.delete(path));
+  }
+  return pages.get(path);
+};
+const ours = (a) => a && a.origin === location.origin && !a.target && !a.hasAttribute("download") && !/\.\w+$/.test(a.pathname);
+
+let going = 0;
+async function go(url, { back = false, y = 0 } = {}) {
+  const mine = ++going;
+  let next;
+  try {
+    next = new DOMParser().parseFromString(await fetched(url.pathname), "text/html");
+    if (!next.querySelector("main")) throw new Error("no page");
+  } catch {
+    return location.assign(url);
+  }
+  if (mine !== going) return;
+  if (!back) {
+    history.replaceState({ y: scrollY }, "");
+    history.pushState({ y: 0 }, "", url);
+  }
+  const swap = () => {
+    gone.abort();
+    for (const part of ["main", "footer"]) $(part).replaceWith(document.adoptNode(next.querySelector(part)));
+    document.title = next.title;
+    for (const what of ['meta[name="description"]', 'link[rel="canonical"]']) $(what).replaceWith(document.adoptNode(next.querySelector(what)));
+    Object.assign(document.body.dataset, next.body.dataset);
+    document.documentElement.classList.remove("first");
+    const to = url.hash && document.getElementById(url.hash.slice(1));
+    if (to) to.scrollIntoView();
+    else scrollTo(0, y);
+    begin(false);
+  };
+  if (document.startViewTransition && !calm.matches) await document.startViewTransition(swap).updateCallbackDone;
+  else swap();
+  // Those who cannot see it change are told, and Tab goes on from its top.
+  $("main").focus({ preventScroll: true });
+  $("#said").textContent = document.title;
+}
+history.scrollRestoration = "manual";
+if (history.state?.y) scrollTo(0, history.state.y);
+let kept = 0;
+addEventListener("scroll", () => {
+  clearTimeout(kept);
+  kept = setTimeout(() => history.replaceState({ y: scrollY }, ""), 150);
+}, { passive: true });
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[href]");
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !ours(a)) return;
+  if (a.pathname === location.pathname) {
+    if (a.hash || a.closest("#isle") === null) return;
+    e.preventDefault();
+    return scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+  }
+  e.preventDefault();
+  clearTimeout(kept);
+  go(new URL(a.href));
+});
+// It is there before the click.
+document.addEventListener("pointerover", (e) => {
+  const a = e.target.closest?.("a[href]");
+  if (ours(a) && a.pathname !== location.pathname) fetched(a.pathname).catch(() => {});
+}, { passive: true });
+let path = location.pathname;
+addEventListener("popstate", (e) => {
+  if (location.pathname === path) return e.state && scrollTo(0, e.state.y ?? 0);
+  go(new URL(location.href), { back: true, y: e.state?.y ?? 0 });
+});
+new MutationObserver(() => (path = location.pathname)).observe($("title"), { childList: true });

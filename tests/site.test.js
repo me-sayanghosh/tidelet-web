@@ -4,11 +4,12 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { look } from "../src/island.js";
 import { systemOf } from "../src/system.js";
+import { Spring, rubber } from "../src/spring.js";
 import { shore } from "../src/water.js";
 
 const at = (path) => new URL(`../${path}`, import.meta.url);
 const read = (path) => readFileSync(at(path), "utf8");
-const PAGES = ["index.html", "privacy/index.html", "404.html"];
+const PAGES = ["index.html", "features/index.html", "ai/index.html", "themes/index.html", "guide/index.html", "download/index.html", "changelog/index.html", "privacy/index.html", "404.html"];
 
 test("the pages are what tools/pages.py writes", () => {
   const before = PAGES.map(read);
@@ -31,6 +32,39 @@ test("every page has what search engines and readers need, and all it links to h
       if (id) assert.ok(readFileSync(real, "utf8").includes(`id="${id}"`), `${page}: ${to}`);
     }
   }
+});
+
+test("the sitemap, the deploy script and the pages name the same places", () => {
+  const map = read("sitemap.xml");
+  const deploy = read("tools/deploy.sh");
+  for (const page of PAGES.filter((p) => p !== "404.html")) {
+    const path = page.replace("index.html", "");
+    assert.ok(map.includes(`<loc>https://tidelet.pages.dev/${path}</loc>`), page);
+    if (path) assert.ok(new RegExp(`\\b${path.slice(0, -1)}\\b`).test(deploy), `${page} is not published`);
+    assert.ok(!new RegExp(`^/${path.slice(0, -1) || "$"}/?\\s`, "m").test(read("_redirects")), `${page} is sent elsewhere`);
+  }
+});
+
+test("what the scripts look for is on the page", () => {
+  const home = read("index.html");
+  for (const id of ["isle", "sky", "signs", "said", "menu", "music", "ai", "alerts", "pull", "look", "light", "stars", "term", "hear", "all-words", "stage", "sea", "settings"]) {
+    assert.equal(home.split(`id="${id}"`).length, 2, id);
+  }
+  for (const page of PAGES) {
+    const html = read(page);
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(ids).size, ids.length, `${page} has an id twice`);
+  }
+  const shows = read("src/show.js");
+  for (const page of PAGES) for (const [, what] of read(page).matchAll(/data-show="(\w+)"/g)) assert.ok(new RegExp(`\\b${what}\\b`).test(shows) || read(page).includes(`data-card="${what}"`), `${page}: ${what}`);
+});
+
+test("a spring comes to rest where it is sent, and rubber never tears", () => {
+  const s = new Spring();
+  s.send(100, 420, 0.7);
+  for (let i = 0; i < 240; i++) s.step(1 / 60);
+  assert.ok(Math.abs(s.at - 100) < 0.5, String(s.at));
+  assert.ok(rubber(1e6, 190) <= 190 && rubber(50, 190) < 50 && rubber(-50, 190) === -rubber(50, 190));
 });
 
 test("each system gets its own download, and a phone none", () => {
