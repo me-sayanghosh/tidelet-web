@@ -127,11 +127,11 @@ function grind() {
   const name = `lens-${w}-${h}`;
   if (!ground.has(name)) {
     // A few sizes are kept; there are only so many cards.
-    lens(name, w, h, Math.min(h / 2, look.round), h > 100 ? { rim: 18, much: 30, blur: 11 } : { rim: 15, much: 22, blur: 4 });
+    lens(name, w, h, Math.min(h / 2, look.round), view() !== null ? { rim: 26, much: 46, blur: 20 } : { rim: 16, much: 30, blur: 5 });
     ground.set(name, true);
   }
   if (!ground.has("lens-round")) {
-    lens("lens-round", pill, pill, pill / 2, { rim: 14, much: 20, blur: 4 });
+    lens("lens-round", pill, pill, pill / 2, { rim: 15, much: 26, blur: 5 });
     ground.set("lens-round", true);
   }
   root.style.setProperty("--lens", `url(#${name})`);

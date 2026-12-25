@@ -21,8 +21,8 @@
 /* The look of this site alone: thick clear glass. By day it is light and its
    words are dark, by night the other way round, as the ink of the page is. */
 [data-look="glass"] {
-  --top: rgb(255 255 255 / 0.5); --bottom: rgb(255 255 255 / 0.32); --accent: #0a6f86; --on: 6 20 46; --pen: 1.25px; --round: 42; --corner: round;
-  --behind: blur(20px) saturate(185%);
+  --top: rgb(255 255 255 / 0.52); --bottom: rgb(255 255 255 / 0.36); --accent: #0a6f86; --on: 6 20 46; --pen: 1.25px; --round: 42; --corner: round;
+  --tone: saturate(135%); --behind: blur(var(--haze, 7px)) var(--tone);
   --rim: linear-gradient(155deg, #fff, rgb(255 255 255 / 0.42) 28%, rgb(255 255 255 / 0.2) 55%, rgb(255 255 255 / 0.85));
   --ring: inset 0 1.2px 0.6px #fff, inset 0 -1px 0.8px rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.36);
   --inner: inset 0 10px 18px -10px rgb(255 255 255 / 0.9), inset 0 -12px 20px -14px rgb(255 255 255 / 0.75), inset 0 0 0 0.5px rgb(6 20 46 / 0.05);
@@ -32,7 +32,7 @@
 }
 [data-ink="light"] [data-look="glass"] {
   --top: rgb(38 44 78 / 0.46); --bottom: rgb(14 17 40 / 0.6); --accent: #8be6d8; --on: 255 255 255;
-  --behind: blur(20px) saturate(180%) brightness(0.86);
+  --tone: saturate(150%) brightness(0.86); --behind: blur(var(--haze, 7px)) var(--tone);
   --rim: linear-gradient(155deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.16) 28%, rgb(255 255 255 / 0.07) 58%, rgb(255 255 255 / 0.42));
   --ring: inset 0 1.2px 0.6px rgb(255 255 255 / 0.5), inset 0 -1px 0.8px rgb(255 255 255 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.14);
   --inner: inset 0 12px 20px -14px rgb(255 255 255 / 0.4), inset 0 -14px 24px -18px rgb(255 255 255 / 0.3);
@@ -40,6 +40,10 @@
   --shine: rgb(255 255 255 / 0.2);
   --lit: rgb(255 255 255 / 0.16);
 }
+
+/* An open card has more to read on it, so its glass is thicker. */
+#isle[data-look="glass"]:not([data-view=""]) { --haze: 20px; --top: rgb(255 255 255 / 0.68); --bottom: rgb(255 255 255 / 0.56); }
+[data-ink="light"] #isle[data-look="glass"]:not([data-view=""]) { --top: rgb(36 42 76 / 0.62); --bottom: rgb(12 15 38 / 0.72); }
 
 /* What each look has on its ground, and the weather behind an open card. */
 .ground, .ground::before, .ground::after, .weather { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
@@ -120,7 +124,7 @@
 #isle[data-look="glass"] { --sheet: #fff; }
 [data-ink="light"] #isle[data-look="glass"], #isle[data-look="pane"] { --sheet: #1a2036; }
 /* On a pale body, signs that glow by night would be too faint. */
-:root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --good: #08713c; --wait: #934a00; --bad: #b3262e; }
+:root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --dim: rgb(var(--on) / 0.76); --good: #08713c; --wait: #934a00; --bad: #b3262e; }
 
 .hull, .bubble { position: absolute; left: 0; top: 0; will-change: transform; }
 .hull { width: 0; height: 0; }
@@ -129,10 +133,8 @@
 .skin { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r, 18px); background: linear-gradient(var(--top), var(--bottom)); backdrop-filter: var(--behind); }
 .skin::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--inner, 0 0 #0000); }
 /* Once it rests, its rim bends what is behind it: src/lens.js. */
-#isle.ground-glass .skin { backdrop-filter: var(--lens) saturate(185%); }
-#isle.ground-glass .bubble::before { backdrop-filter: url(#lens-round) saturate(185%); }
-[data-ink="light"] #isle.ground-glass .skin { backdrop-filter: var(--lens) saturate(180%) brightness(0.86); }
-[data-ink="light"] #isle.ground-glass .bubble::before { backdrop-filter: url(#lens-round) saturate(180%) brightness(0.86); }
+#isle.ground-glass .skin { backdrop-filter: var(--lens) var(--tone); }
+#isle.ground-glass .bubble::before { backdrop-filter: url(#lens-round) var(--tone); }
 .lenses { position: absolute; }
 /* A light that goes along with the pointer. */
 .light { position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, var(--shine, rgb(var(--on) / 0.1)), transparent); opacity: 0; transition: opacity 0.35s; pointer-events: none; }

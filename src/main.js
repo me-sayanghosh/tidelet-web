@@ -96,8 +96,13 @@ async function go(url, { back = false, y = 0 } = {}) {
     else scrollTo(0, y);
     begin(false);
   };
-  if (document.startViewTransition && !calm.matches) await document.startViewTransition(swap).updateCallbackDone;
-  else swap();
+  if (document.startViewTransition && !calm.matches) {
+    const { classList } = document.documentElement;
+    classList.add("turning");
+    const turn = document.startViewTransition(swap);
+    turn.finished.finally(() => mine === going && classList.remove("turning"));
+    await turn.updateCallbackDone;
+  } else swap();
   // Those who cannot see it change are told, and Tab goes on from its top.
   $("main").focus({ preventScroll: true });
   $("#said").textContent = document.title;

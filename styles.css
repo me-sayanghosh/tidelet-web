@@ -433,13 +433,15 @@ kbd { display: grid; place-items: center; min-width: clamp(58px, 7vw, 112px); he
 :root { interpolate-size: allow-keywords; }
 
 /* Going from one page to the next, only the words change. */
-#sky { view-transition-name: sky; }
-#isle { view-transition-name: isle; }
-::view-transition-group(sky), ::view-transition-group(isle) { animation: none; }
-::view-transition-old(sky), ::view-transition-old(isle) { display: none; }
-::view-transition-new(sky), ::view-transition-new(isle) { animation: none; }
-::view-transition-old(root) { animation: leave 0.16s ease-in both; }
-::view-transition-new(root) { animation: arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+/* Only the words change; the sky and the island are the page under them. A name
+   cuts what has it off from what is behind it, and glass would go blind, so the
+   words have theirs no longer than it takes. */
+.turning main { view-transition-name: words; }
+::view-transition-group(*) { animation: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-old(words) { animation: leave 0.16s ease-in both; }
+::view-transition-new(words) { animation: arrive 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
 @keyframes leave { to { opacity: 0; } }
 @keyframes arrive { from { opacity: 0; transform: translateY(26px); } }
 
