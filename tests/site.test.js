@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { look } from "../src/island.js";
+import { look, sizeOn } from "../src/island.js";
 import { systemOf } from "../src/system.js";
 import { Spring, rubber } from "../src/spring.js";
 import { shore } from "../src/water.js";
@@ -85,6 +85,33 @@ test("the shore goes around the island, and never through it", () => {
       const inside = x > box.x + 5 && x < box.x + box.w - 5 && y > box.y + 5 && y < box.y + box.h - 5;
       assert.ok(!inside, `${x}, ${y} at ${by}`);
     }
+  }
+});
+
+/** The app as the page runs it, with time that is ours. */
+async function afloat(wide = 1200, size = 1) {
+  const it = (await WebAssembly.instantiate(readFileSync(at("assets/island.wasm")), {})).instance.exports;
+  it.start(wide, 600, 1, 1.798e9, size, false);
+  let now = 0;
+  const run = (seconds) => {
+    for (const end = now + seconds; now < end; now += 1 / 30) it.frame(now);
+  };
+  const click = (x, y) => {
+    const s = look(it, 0);
+    const [px, py] = [s.solid.x + s.solid.w * x, s.solid.y + s.solid.h * y];
+    for (const what of [0, 1, 2]) it.pointer(what, 0, px, py, s.x + px, s.y + py, false, 0);
+  };
+  run(1);
+  return { it, run, click };
+}
+
+test("an open card fits on a phone", async () => {
+  for (const clientWidth of [280, 335, 390, 560]) {
+    const { it, run } = await afloat(clientWidth, sizeOn({ clientWidth }));
+    it.play(40);
+    run(1);
+    const s = look(it, 0);
+    assert.ok(s.x + s.solid.x >= 0 && s.x + s.solid.x + s.solid.w <= clientWidth, String(clientWidth));
   }
 });
 

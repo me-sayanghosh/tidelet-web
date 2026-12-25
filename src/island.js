@@ -6,6 +6,9 @@ const KEYS = ["Enter", "Escape", "Tab", " ", "Backspace", "Delete", "ArrowLeft",
 const [ISLAND, SETTINGS] = [0, 1];
 const [MOVED, DOWN, UP, LEFT] = [0, 1, 2, 3];
 
+/** How large everything is: on a phone an open card still has to fit. */
+export const sizeOn = (stage) => (stage.clientWidth < 600 ? Math.min(0.85, (stage.clientWidth - 16) / 400) : 1);
+
 /** What `about` tells of a window, in its order. */
 export const look = (it, win) => {
   const [shown, turn, x, y, w, h, across, down, data, sx, sy, sw, sh, open] = Array.from({ length: 14 }, (_, i) => it.about(win, i));
@@ -40,7 +43,7 @@ export function run(it, stage, frame, moved = () => {}, signal = undefined) {
 
   // The clock in the island is that of the visitor.
   const wall = Date.now() / 1000 - new Date().getTimezoneOffset() * 60;
-  it.start(...room(), wall, stage.clientWidth < 600 ? 0.85 : 1, calm.matches);
+  it.start(...room(), wall, sizeOn(stage), calm.matches);
 
   const drawn = [-1, -1];
   let [timer, waiting, awake] = [0, 0, true];
