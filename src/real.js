@@ -7,7 +7,11 @@ import { calm, spot } from "./motion.js";
 import { sea } from "./sea.js";
 
 const MARGIN = 8;
-const idle = () => new Promise((r) => ("requestIdleCallback" in window ? requestIdleCallback(r, { timeout: 1200 }) : setTimeout(r, 120)));
+/** Waits until the page has not been scrolled for a moment, or `now` says it is high time. */
+const still = (now) => new Promise((then) => {
+  const look = (was) => (scrollY === was || now() ? then() : setTimeout(look, 140, scrollY));
+  look(-1);
+});
 
 export function real(scroll, signal) {
   const desk = document.querySelector(".desk");
@@ -181,11 +185,11 @@ export function real(scroll, signal) {
   };
 
   // It is as large as all the rest of the page, so it comes when it is near.
-  scroll.reach(desk, 2, async () => {
+  scroll.reach(desk, 3, async () => {
     try {
       it = await load("/assets/island.wasm");
       // Starting it takes a while, so it waits for a moment when nothing moves.
-      await idle();
+      await still(() => spot(desk).top < innerHeight * 0.9);
       if (signal.aborted) return;
       app = run(it, stage, frame, moved, signal);
       ready();

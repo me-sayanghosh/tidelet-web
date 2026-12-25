@@ -149,6 +149,7 @@ function cut(w, h, r, inset = 0, shift = 0) {
 }
 
 let look = { round: 42, corner: "round", pen: 1, behind: "" };
+let thick = "";
 function place() {
   const [w, h] = [Math.max(0, s.w.at + s.wide.at), Math.max(0, s.h.at + s.tall.at)];
   const r = Math.min(h / 2, look.round);
@@ -160,7 +161,8 @@ function place() {
   [shell.style.width, shell.style.height, shell.style.transform] = [`${w}px`, `${h}px`, `translateX(${-w / 2}px)`];
   shell.style.setProperty("--r", `${r}px`);
   // The larger it is, the thicker its glass.
-  if (look.behind === PLAIN) root.style.setProperty("--haze", `${(7 + 13 * Math.min(1, Math.max(0, h - 42) / 110)).toFixed(1)}px`);
+  const now = (7 + 13 * Math.min(1, Math.max(0, h - 42) / 110)).toFixed(1);
+  if (look.behind === PLAIN && now !== thick) parts.skin.style.setProperty("--haze", `${(thick = now)}px`);
   const side = (broad() - w) / 2;
   const [skin, rim, inside] = [parts.skin.style, parts.rim.style, parts.inside.style];
   if (look.corner === "cut") {
