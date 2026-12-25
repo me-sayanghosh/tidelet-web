@@ -2,7 +2,7 @@
 // each part of the page can play on. The real one is in src/island.js.
 import { Spring, rubber } from "./spring.js";
 import { bends, lens } from "./lens.js";
-import { calm } from "./motion.js";
+import { calm, lean, long, pane } from "./motion.js";
 import { SONGS, lineAt, player } from "./player.js";
 import { inkOn } from "./sky.js";
 
@@ -28,7 +28,7 @@ const deckCard = () => on.visitor ?? (on.news ? null : on.scene);
 /* Where all of it is, and where it goes. */
 const s = Object.fromEntries(["w", "h", "x", "y", "wide", "tall", "slip", "side", "getX", "getY", "getBig", "menuX", "menuY", "menuBig"].map((n) => [n, new Spring()]));
 const pillHeight = () => (matchMedia("(pointer: coarse)").matches ? 42 : 36.67);
-const broad = () => Math.min(460, document.documentElement.clientWidth - 16);
+const broad = () => Math.min(460, pane.wide - 16);
 let [haze, asked, last, shown] = [0, 0, 0, undefined];
 let grab = null;
 let [over, dragged, invited, timer, newsTimer] = [false, false, false, 0, 0];
@@ -53,7 +53,7 @@ function settle() {
   s.h.send(h);
   s.y.send(flush ? 0 : 8);
   // The two round buttons go beside it, or below where there is no room.
-  const room = document.documentElement.clientWidth;
+  const room = pane.wide;
   const beside = room >= w + 2 * (pill + GAP + ears) + 8;
   // In the corner there is room for both only on a wide screen.
   const alone = aside && v === null && room < 700;
@@ -120,10 +120,16 @@ function tick(t) {
   else grind();
 }
 
-/* At rest the glass gets a lens of just its size; on the way it is only blurred. */
+/* At rest the glass gets a lens of just its size; on the way it is only blurred.
+   It is ground when there is nothing else to do, and not at all on a lean device. */
 const ground = new Map();
+let grinding = 0;
 function grind() {
-  if (!bends || look.behind !== PLAIN || wearing.flush) return;
+  if (!bends || grinding) return;
+  grinding = requestIdleCallback(() => ((grinding = 0), asked || grab || polish()), { timeout: 600 });
+}
+function polish() {
+  if (lean() || look.behind !== PLAIN || wearing.flush) return;
   const pill = pillHeight();
   const [w, h] = [Math.round(s.w.to), Math.round(s.h.to)];
   const name = `lens-${w}-${h}`;
@@ -176,7 +182,7 @@ function place() {
     inside.clipPath = `inset(0 ${side}px ${480 - h}px round ${top}px ${top}px ${r}px ${r}px)`;
   }
   const moving = parts.moving.style;
-  moving.filter = haze > 0.1 ? `blur(${haze}px)` : "";
+  moving.filter = haze > 0.1 && !lean() ? `blur(${haze}px)` : "";
   moving.transform = Math.abs(s.slip.at) > 0.1 ? `translateX(${s.slip.at}px)` : "";
   const out = s.wide.at / 2;
   const get = Math.max(0, s.getBig.at);
@@ -704,13 +710,12 @@ export function atPage() {
   if (!["music", "focus"].includes(on.visitor)) on.visitor = null;
   [on.news, on.scene, over] = [null, null, false];
   settle();
-  howFar();
 }
 const ring = $(".read .full");
 let read = -1;
-function howFar() {
-  const long = document.documentElement.scrollHeight - innerHeight;
-  const now = long > 0 ? Math.round(Math.min(1, scrollY / long) * 200) / 2 : 0;
+export function howFar() {
+  const all = long();
+  const now = all > 0 ? Math.round(Math.min(1, pane.at / all) * 200) / 2 : 0;
   // Half a hundredth is less than one can see on a ring this small.
   if (now !== read) ring.style.strokeDasharray = `${(read = now)} 200`;
 }
@@ -730,8 +735,7 @@ export function startIsle() {
   s.y.set(-70);
   wear({});
   for (const n of ["w", "h", "side", "getX", "getY", "getBig", "menuX", "menuY", "menuBig"]) s[n].set(s[n].to);
-  addEventListener("scroll", howFar, { passive: true });
-  addEventListener("resize", () => (howFar(), settle()));
+  addEventListener("resize", settle);
   addEventListener("offline", () => news({ title: "You are offline", note: "This page still works", sign: "alert", hue: "var(--wait)" }));
   addEventListener("online", () => news({ title: "Back online", sign: "check", hue: "var(--good)", slim: true }));
   root.classList.add("ready");

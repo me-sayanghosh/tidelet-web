@@ -101,6 +101,7 @@
 .weather i:nth-child(5) { left: 72%; top: 62%; animation-delay: -5.6s, -1.7s !important; }
 .weather i:nth-child(6) { left: 88%; top: 40%; animation-delay: -3.1s, -2.4s !important; }
 .weather i:nth-child(7) { left: 93%; top: 84%; animation-delay: -6.2s, -0.8s !important; }
+.away .weather::before, .away .weather i { animation-play-state: paused; }
 @keyframes falling { to { transform: translateY(160px); } }
 @keyframes pouring { to { transform: skewX(-8deg) translateY(160px); } }
 @keyframes wander { 0% { translate: -14px 10px; } 40% { translate: 18px -16px; } 75% { translate: 30px 12px; } 100% { translate: -6px -22px; } }
@@ -127,7 +128,11 @@
 #isle :focus-visible { outline: 2px solid var(--words); outline-offset: -3px; }
 .js #isle:not(.ready) { visibility: hidden; }
 #isle[data-look="glass"] { --sheet: #fff; }
-#isle.ready[data-look="glass"] { transition: --top 0.4s, --bottom 0.4s, --on 0.4s; }
+/* Everything on the island inherits these, so only what shows a colour fades, or all of
+   it would be styled anew in every picture. The words turn once, halfway. */
+#isle.ready[data-look="glass"] { transition: --on 0s 0.2s; }
+#isle.ready[data-look="glass"] :is(.skin, .fillet) { transition: --top 0.4s, --bottom 0.4s; }
+#isle.ready[data-look="glass"] .bubble::before { transition: --top 0.4s, --bottom 0.4s, transform 0.45s var(--pop); }
 [data-ink="light"] #isle[data-look="glass"], #isle[data-look="pane"] { --sheet: #1a2036; }
 /* On a pale body, signs that glow by night would be too faint. */
 :root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --flake: 70 126 204; --dim: rgb(var(--on) / 0.76); --small: rgb(var(--on) / 0.76); --good: #055e30; --wait: #7d3e00; --bad: #a01c26; }
@@ -291,6 +296,8 @@
 .tool > small { font-size: 12px; color: var(--small, rgb(var(--on) / 0.6)); }
 .tool > .busy { color: var(--accent) !important; }
 .busy::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: currentColor; animation: beat 1.3s infinite; }
+/* A card that is closed is not seen, but would go on moving. */
+:is(.card, .page):not(.on) .busy::before { animation: none; }
 @keyframes beat { 50% { opacity: 0.6; scale: 0.55; } }
 .dial { position: absolute; top: 9px; right: 68px; display: grid; justify-items: center; width: 46px; }
 .dial + .dial { right: 0; }
@@ -351,6 +358,12 @@
 .slim .say b { font-size: 15px; }
 .slim .more { font-size: 14.5px; color: var(--hue); }
 .more:empty { display: none; }
+
+/* On a lean device things only fade: a blur that changes is drawn anew every time. */
+.lean #isle :is(.bar, .card, .page, .here, .end, .lyrics button) { filter: none; }
+.lean #isle .fresh { animation-name: rises; }
+.lean #isle.ground-glass .skin { backdrop-filter: blur(var(--haze, 7px)) var(--tone); }
+.lean #isle.ground-glass .bubble::before { backdrop-filter: var(--behind); }
 
 @media (pointer: coarse) { #isle { --pill: 42px; } }
 @media (max-width: 420px) {

@@ -24,3 +24,42 @@ export async function brush(canvas, draw, names) {
   gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
   return { gl, to: Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(program, n)])) };
 }
+
+/**
+ * Calls `picture` with the time whenever one is due. It gives back how many
+ * milliseconds the next can wait, 0 for the very next frame, or nothing to stop.
+ * In between, the page is left alone. `part` is how much of the density is left:
+ * it goes down when pictures keep coming late, and at the end `weary` is called.
+ */
+export function pace(picture, weary = () => {}) {
+  let [asked, timer, before, wanted, late] = [0, 0, 0, 0, 0];
+  const it = { part: 1, soon, stop };
+  function stop() {
+    cancelAnimationFrame(asked);
+    clearTimeout(timer);
+    asked = timer = before = 0;
+  }
+  function soon(wait = 0) {
+    if (document.hidden || asked) return;
+    if (wait) return void (timer ||= setTimeout(() => ((timer = 0), soon()), wait));
+    clearTimeout(timer);
+    timer = 0;
+    asked = requestAnimationFrame(tick);
+  }
+  function tick(t) {
+    asked = 0;
+    // After a pause, as in a tab that was away, being late says nothing.
+    const gap = before ? t - before : 0;
+    if (gap && gap < 500) late = gap > wanted + 45 ? late + 1 : Math.max(0, late - 0.5);
+    if (late > 10) {
+      late = 0;
+      if (it.part > 0.5) it.part *= 0.75;
+      else weary();
+    }
+    before = t;
+    const wait = picture(t, gap);
+    if (wait === undefined) before = 0;
+    else soon((wanted = wait));
+  }
+  return it;
+}

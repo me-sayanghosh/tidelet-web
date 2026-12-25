@@ -147,6 +147,16 @@ FOOTER = f'''  <footer class="foot">
 '''
 
 
+def modules(*names):
+    """The scripts that these ones need, themselves included, in the order they are met."""
+    met = []
+    for name in names:
+        if name not in met:
+            met.append(name)
+            met += [n for n in modules(*re.findall(r'^import .* from "\./([\w-]+\.js)";$', (ROOT / "src" / name).read_text(), re.M)) if n not in met]
+    return list(dict.fromkeys(met))
+
+
 def page(path, name, time, title, text, body, index=True):
     url = SITE + path.replace("index.html", "")
     # wasm-unsafe-eval lets the page compile the island, and nothing else.
@@ -156,6 +166,9 @@ def page(path, name, time, title, text, body, index=True):
     ink = "light" if 0.4 < time < 0.9 else "dark"
     extra = f'''
   <script type="application/ld+json">{{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Tidelet", "url": "{SITE}", "description": "{text}", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, macOS 13, Linux", "softwareVersion": "{VERSION}", "offers": {{"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, "downloadUrl": "{SITE}download/", "image": "{SITE}assets/share.png"}}</script>''' if home else ""
+    # A browser finds a script only once it has read the one before. Here are all at once.
+    own = [script for mark, script in (('class="hero"', "story.js"), ('class="desk"', "real.js"), ('class="dials"', "studio.js")) if mark in body]
+    scripts = "".join(f'\n  <link rel="modulepreload" href="/src/{n}">' for n in modules("main.js", *own)[1:])
     robots = "" if index else '\n  <meta name="robots" content="noindex">'
     to = ROOT / path
     to.parent.mkdir(exist_ok=True)
@@ -187,7 +200,7 @@ def page(path, name, time, title, text, body, index=True):
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/island.css">
   <script src="/src/early.js"></script>
-  <script type="module" src="/src/main.js"></script>{extra}
+  <script type="module" src="/src/main.js"></script>{scripts}{extra}
 </head>
 <body data-name="{name}" data-time="{time}">
   <a class="skip" href="#main">Skip to the content</a>

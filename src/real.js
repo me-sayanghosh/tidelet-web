@@ -3,7 +3,7 @@
 import { terminal, tries, windows } from "./desk.js";
 import { load, run, sizeOn, verdict } from "./island.js";
 import { stepAside } from "./isle.js";
-import { calm, spot } from "./motion.js";
+import { calm, pane, spot } from "./motion.js";
 import { sea } from "./sea.js";
 
 const MARGIN = 8;
@@ -34,12 +34,17 @@ export function real(scroll, signal) {
   });
   signal.addEventListener("abort", () => stepAside(false));
 
-  const small = () => stage.clientWidth < 600;
+  // Kept, as it is asked for in every picture.
+  const size = { w: stage.clientWidth, h: stage.clientHeight };
+  const sized = new ResizeObserver(() => Object.assign(size, { w: stage.clientWidth, h: stage.clientHeight }));
+  sized.observe(stage);
+  signal.addEventListener("abort", () => sized.disconnect());
+  const small = () => size.w < 600;
   const scale = sizeOn(stage);
 
   /** The little screen in the dock shows where the island is. */
   const map = (box) => {
-    const [w, h] = [stage.clientWidth, stage.clientHeight];
+    const { w, h } = size;
     pin.style.left = `${((box.x + box.w / 2) / w) * 100}%`;
     pin.style.top = `${((box.y + box.h / 2) / h) * 100}%`;
     pin.style.width = `${Math.max(box.w / w, 0.05) * 100}%`;
@@ -184,12 +189,13 @@ export function real(scroll, signal) {
     app.play(40);
   };
 
-  // It is as large as all the rest of the page, so it comes when it is near.
-  scroll.reach(desk, 3, async () => {
+  // It is far larger than all the rest of the page, so it comes when it is near, and
+  // for those who save data only once they are there.
+  scroll.reach(desk, navigator.connection?.saveData ? 0.8 : 3, async () => {
     try {
       it = await load("/assets/island.wasm");
       // Starting it takes a while, so it waits for a moment when nothing moves.
-      await still(() => spot(desk).top < innerHeight * 0.9);
+      await still(() => spot(desk).top < pane.high * 0.9);
       if (signal.aborted) return;
       app = run(it, stage, frame, moved, signal);
       ready();

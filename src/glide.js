@@ -1,11 +1,10 @@
 // Scrolling that glides. A notch of a mouse wheel is a jump of a hundred pixels,
 // and all that follows the scrolling would jump along; here it is a push. A
 // finger on glass or on a pad is smooth as it is, and stays nearly as it was.
-import { calm, moved } from "./motion.js";
+import { calm, long, moved, pane } from "./motion.js";
 
 /** How fast the page follows: a wheel is softened, a pad only evened out. */
 const [WHEEL, PAD] = [17, 60];
-const long = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
 const within = (y) => Math.min(long(), Math.max(0, y));
 
 let [at, mid, to, sent] = [0, 0, 0, 0];
@@ -19,7 +18,7 @@ export function halt() {
 }
 function put(y) {
   scrollTo({ top: y, behavior: "instant" });
-  sent = scrollY;
+  sent = pane.at = scrollY;
   // What follows the scrolling moves in this very picture, not in the next.
   moved();
 }
@@ -90,7 +89,7 @@ export function startGlide() {
     e.preventDefault();
     const gap = e.timeStamp - wheeled;
     wheeled = e.timeStamp;
-    push(e.deltaY * [1, 33, innerHeight * 0.86][e.deltaMode], isPad(e, gap) ? PAD : WHEEL);
+    push(e.deltaY * [1, 33, pane.high * 0.86][e.deltaMode], isPad(e, gap) ? PAD : WHEEL);
   }, { passive: false });
   addEventListener("keydown", (e) => {
     const by = KEYS[e.key];
@@ -98,7 +97,7 @@ export function startGlide() {
     if (e.target.closest?.("input, textarea, select, button, [tabindex='0'], #isle") || own(e.target, by)) return;
     e.preventDefault();
     if (!Number.isFinite(by)) return glideTo(by < 0 ? 0 : long());
-    push((Math.abs(by) < 1 ? by * innerHeight : by) * (e.key === " " && e.shiftKey ? -1 : 1), WHEEL);
+    push((Math.abs(by) < 1 ? by * pane.high : by) * (e.key === " " && e.shiftKey ? -1 : 1), WHEEL);
   });
   // A hand on the page holds it.
   for (const what of ["pointerdown", "touchstart"]) addEventListener(what, halt, { passive: true });
