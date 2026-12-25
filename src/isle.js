@@ -53,11 +53,11 @@ function settle() {
   s.h.send(h);
   s.y.send(flush ? 0 : 8);
   // The two round buttons go beside it, or below where there is no room.
-  const all = document.documentElement.clientWidth;
-  const beside = all >= w + 2 * (pill + GAP + ears) + 8;
+  const room = document.documentElement.clientWidth;
+  const beside = room >= w + 2 * (pill + GAP + ears) + 8;
   // In the corner there is room for both only on a wide screen.
-  const alone = aside && v === null && all < 700;
-  const end = all / 2 - (all < 700 ? 8 : 16);
+  const alone = aside && v === null && room < 700;
+  const end = room / 2 - (room < 700 ? 8 : 16);
   s.side.send(aside ? Math.max(0, end - w / 2 - (alone || !beside ? 0 : GAP + ears + pill)) : 0);
   s.getBig.send(alone ? 0 : 1);
   parts.get.inert = alone;
