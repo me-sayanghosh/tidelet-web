@@ -39,6 +39,7 @@ Pushing to GitHub does not publish anything.
 | `tools/pack.js` | joins, shrinks and names the scripts and styles of what is published. The files here stay as they are |
 | `docs/performance-plan.md` | what made the site heavy, and what was done about it |
 | `assets/island.wasm` | the app. Written by `scripts/web.sh` in its own repository |
+| `assets/looks`, `art` | the four looks with a character, which this site alone has: what is shown, and the drawings it is made from. After a change to a drawing, save it as WebP at 1380 by 750 |
 | `assets/inter.woff2` | the typeface, under the SIL Open Font License |
 
 The download links always lead to the newest release, so a new version needs no change here, other than

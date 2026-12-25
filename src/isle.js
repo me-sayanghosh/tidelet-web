@@ -165,11 +165,12 @@ function polish() {
   root.classList.add("ground-glass");
 }
 
-/** Corners as they are cut in the Draft look, `inset` further in. */
+/** Corners as they are cut in the Draft look, `inset` further in. A slash cuts only two of them. */
 function cut(w, h, r, inset = 0, shift = 0) {
   const c = inset ? r - inset * (2 - Math.SQRT2) : r;
+  const o = look.corner === "slash" ? 0 : c;
   const [l, t, right, b] = [inset, inset, w - inset, h - inset];
-  const points = [[l + c, t], [right - c, t], [right, t + c], [right, b - c], [right - c, b], [l + c, b], [l, b - c], [l, t + c], [l + c, t]];
+  const points = [[l + c, t], [right - o, t], [right, t + o], [right, b - c], [right - c, b], [l + o, b], [l, b - o], [l, t + c], [l + c, t]];
   return points.map(([x, y]) => `${x + shift}px ${y}px`).join(", ");
 }
 
@@ -196,7 +197,7 @@ function place() {
   if (look.behind === PLAIN && now !== thick) parts.skin.style.setProperty("--haze", `${(thick = now)}px`);
   const side = (broad() - w) / 2;
   const [skin, rim, inside] = [parts.skin.style, parts.rim.style, parts.inside.style];
-  if (look.corner === "cut") {
+  if (look.corner !== "round") {
     const c = r * (2 - Math.SQRT2);
     skin.clipPath = `polygon(${cut(w, h, c)})`;
     rim.clipPath = `polygon(evenodd, ${cut(w, h, c)}, ${cut(w, h, c, look.pen)})`;
@@ -318,6 +319,8 @@ function swipe(way) {
 // "glass" is of this site alone: clear by day, dark by night. The others are of the app.
 const KEEP = "worn";
 export const PLAIN = "glass";
+// These have a picture for a body, and are of this site alone too.
+const PICTURES = ["courier", "fox", "wanderer", "christmas"];
 let wearing = { look: PLAIN, weather: "", flush: false, own: {} };
 let chosen = false;
 let borrowed = null;
@@ -325,8 +328,8 @@ export const worn = () => wearing;
 
 function wear(next) {
   wearing = { ...wearing, ...next };
-  // A colour of one's own is a body, and glass has none.
-  root.dataset.look = wearing.own["--top"] && wearing.look === PLAIN ? "ink" : wearing.look;
+  // A colour of one's own is a body, which glass and pictures have no room for.
+  root.dataset.look = wearing.own["--top"] && [PLAIN, ...PICTURES].includes(wearing.look) ? "ink" : wearing.look;
   root.dataset.weather = wearing.weather;
   root.dataset.flush = String(wearing.flush);
   for (const name of ["--top", "--bottom", "--accent", "--round", "--corner"]) {

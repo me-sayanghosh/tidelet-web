@@ -21,7 +21,7 @@ export function studio(scroll, signal) {
     fill.value = hex(css.getPropertyValue("--top"));
     accent.value = hex(css.getPropertyValue("--accent"));
     corner.value = Number.parseFloat(css.getPropertyValue("--round"));
-    edge.checked = css.getPropertyValue("--corner").trim() === "cut";
+    edge.checked = css.getPropertyValue("--corner").trim() !== "round";
     weather.value = isle.worn().weather;
     form.querySelector("output").textContent = `${corner.value} px`;
   };
