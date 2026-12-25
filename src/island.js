@@ -6,11 +6,43 @@ const KEYS = ["Enter", "Escape", "Tab", " ", "Backspace", "Delete", "ArrowLeft",
 const [ISLAND, SETTINGS] = [0, 1];
 const [MOVED, DOWN, UP, LEFT] = [0, 1, 2, 3];
 
+/** How large everything is: on a phone an open card still has to fit. */
+export const sizeOn = (stage) => (stage.clientWidth < 600 ? Math.min(0.85, (stage.clientWidth - 16) / 400) : 1);
+
 /** What `about` tells of a window, in its order. */
 export const look = (it, win) => {
   const [shown, turn, x, y, w, h, across, down, data, sx, sy, sw, sh, open] = Array.from({ length: 14 }, (_, i) => it.about(win, i));
   return { shown: !!shown, turn, x, y, w, h, across, down, data, solid: { x: sx, y: sy, w: sw, h: sh }, open: !!open };
 };
+
+/**
+ * What the notice at the foot of the open card says, by the colour of its sign:
+ * true for a green one, false for a red one, null for neither.
+ */
+export function verdict(it, s, scale = 1) {
+  // A card this low has no room for a notice.
+  if (s.solid.h / scale < 215) return null;
+  const pixels = new Uint8ClampedArray(it.memory.buffer, s.data, s.across * s.down * 4);
+  const by = s.across / s.w;
+  /** How much greener than red it is there. */
+  const green = (x, y) => {
+    const at = (Math.round(y * by) * s.across + Math.round(x * by)) * 4;
+    return pixels[at + 1] - pixels[at];
+  };
+  // Some looks are pink all over, so it is held against the card beside it.
+  const card = green(s.solid.x + s.solid.w * 0.8, s.solid.y + s.solid.h - 29 * scale);
+  let [good, bad] = [0, 0];
+  for (let y = s.solid.y + s.solid.h - 48 * scale; y < s.solid.y + s.solid.h - 10 * scale; y++) {
+    for (let x = s.solid.x + 10 * scale; x < s.solid.x + 48 * scale; x++) {
+      const more = green(x, y) - card;
+      if (more > 20) good++;
+      if (more < -30) bad++;
+    }
+  }
+  // Only the red sign has anything redder than its card, in every look.
+  if (bad > 4) return false;
+  return good > 4 ? true : null;
+}
 
 export async function load(from) {
   const answer = fetch(from);
@@ -40,7 +72,7 @@ export function run(it, stage, frame, moved = () => {}, signal = undefined) {
 
   // The clock in the island is that of the visitor.
   const wall = Date.now() / 1000 - new Date().getTimezoneOffset() * 60;
-  it.start(...room(), wall, stage.clientWidth < 600 ? 0.85 : 1, calm.matches);
+  it.start(...room(), wall, sizeOn(stage), calm.matches);
 
   const drawn = [-1, -1];
   let [timer, waiting, awake] = [0, 0, true];
@@ -67,7 +99,7 @@ export function run(it, stage, frame, moved = () => {}, signal = undefined) {
       place(canvas, s.x, s.y, s.w, s.h);
       place(grip, s.x + s.solid.x, s.y + s.solid.y, s.solid.w, s.solid.h);
       grip.dataset.open = s.open;
-      moved({ x: s.x + s.solid.x, y: s.y + s.solid.y, w: s.solid.w, h: s.solid.h });
+      moved({ x: s.x + s.solid.x, y: s.y + s.solid.y, w: s.solid.w, h: s.solid.h }, s);
     }
     const p = look(it, SETTINGS);
     if (frame.hidden === p.shown) {
@@ -189,7 +221,7 @@ export function run(it, stage, frame, moved = () => {}, signal = undefined) {
   }
 
   document.addEventListener("pointerdown", (e) => {
-    if (e.target === grip || !look(it, ISLAND).open || e.target.closest("[data-play]")) return;
+    if (e.target === grip || !look(it, ISLAND).open || e.target.closest("[data-play], [data-make]")) return;
     it.blurred();
     soon();
   }, { signal });

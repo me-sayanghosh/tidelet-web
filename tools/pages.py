@@ -214,7 +214,19 @@ def command(text, wide=False):
 
 PLACES = [(14, "Top left", "tl"), (10, "Top", "t"), (16, "Top right", "tr"), (13, "Left", "l"), (11, "Right", "r"),
           (17, "Bottom left", "bl"), (12, "Bottom", "b"), (15, "Bottom right", "br")]
-places = "".join(play(n, f'<span class="sr">{name}</span>', f"The island goes to: {name}.", "place " + c, f' title="{name}"') for n, name, c in PLACES)
+places = "".join(play(n, f'<span class="sr">{name}</span>', f"The island goes to: {name}.", c, f' title="{name}"') for n, name, c in PLACES)
+spots = "".join(f'<i class="{c}"></i>' for _, _, c in PLACES)
+
+
+def key(name, text, way):
+    """A button of the dock under the real island."""
+    return f'<button type="button" {way} disabled>{icon(name, 24)}<span>{text}</span></button>'
+
+
+makes = "".join(key(i, t, f'data-make="{w}"' + more) for w, i, t, more in [("tests", "check", "Tests pass", ""), ("ask", "prompt", "Claude asks", ""), ("call", "mic", "A call", ' aria-pressed="false"')])
+opens = "".join(key(i, t, f'data-play="{n}" data-says="The island shows: {t}."') for n, i, t in [(40, "note", "Music"), (41, "gauge", "AI tools"), (42, "timer", "Focus"), (43, "list", "To-do"), (44, "shelf", "Shelf")])
+TRIES = [("point", "Point at the island"), ("side", "Drag it to a side"), ("answer", "Answer when Claude asks"), ("alt", "Drop it anywhere, with Alt")]
+tries = "".join(f'<li data-try="{w}">{icon("check", 18)}<span class="sr"></span>{t}</li>' for w, t in TRIES)
 CHIPS = [("call", "mic", "A call"), ("meeting", "calendar", "A meeting"), ("timer", "timer", "A timer"), ("pull", "branch", "A pull request"), ("script", "send", "A script"), ("run", "prompt", "Run the tests")]
 chips = "".join(f'<button type="button" data-show="{w}">{icon(i, 44)}<span>{t}</span></button>' for w, i, t in CHIPS)
 swatches = "".join(f'<button type="button" data-wear="{n.lower()}" data-play="{20 + i}" data-look="{n.lower()}" aria-pressed="false"><i></i><span>{n}</span></button>' for i, n in enumerate(LOOKS))
@@ -291,18 +303,26 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
     {four_looks(' id="weather" data-time="0.62"')}
 
     <section class="real" id="real" data-time="0.68">
-      <header><h2>This one is the app.</h2><p>No picture and no copy: Tidelet itself, compiled for this page. Point at it, drag it to any edge or corner, or hold Alt and leave it anywhere at all. On a side edge it stands upright.</p></header>
+      <header><h2>This one is the app.</h2><p>No picture and no copy: Tidelet itself, compiled for this page. Only the desktop around it is made up, so nothing here can break. Press what you like.</p></header>
       <div class="desk">
         <canvas id="sea" aria-hidden="true"></canvas>
-        {places}
         <div id="stage">
+          <div class="spots" aria-hidden="true">{spots}</div>
+          <div class="win shell-api"><div class="win-bar">{icon("prompt", 16)}<span>shop-api</span></div><div class="log" role="log" tabindex="0" aria-label="A terminal with Claude Code at work, as an example"><p class="you">Back off when a retry fails, then deploy to staging</p><p class="does">Read src/retry.js</p><p class="does">Changed 2 files</p></div></div>
+          <div class="win note"><div class="win-bar"><span>Try it on the island</span></div><ul>{tries}</ul><p class="then">That is all of it. <a href="/download/">Get the real one</a></p></div>
+          <div class="win call" hidden><div class="win-bar">{icon("mic", 16)}<span>Morning call</span></div><div class="who"><span><b>M</b>Mira</span><span><b>J</b>Jonas</span><span><b>Y</b>You</span></div><button type="button" data-make="call" disabled>Leave</button></div>
           <canvas data-island hidden></canvas>
-          <div data-grip tabindex="0" role="application" aria-label="Tidelet, the app. Arrow keys go around in it once it is open." hidden></div>
+          <div data-grip tabindex="0" role="application" aria-label="Tidelet, the app. Enter opens it, and the arrow keys go around in it." hidden></div>
           <div id="settings" role="dialog" aria-label="Tidelet Settings" hidden><div data-bar><span>Tidelet Settings</span><button type="button" data-close>Close</button></div><canvas tabindex="0"></canvas></div>
+          <p class="waits">The app is on its way</p>
         </div>
-        <p class="waits">The app is on its way</p>
+        <div class="dock">
+          <div role="group" aria-labelledby="dock-a"><h3 id="dock-a">Make something happen</h3><div class="tools">{makes}</div></div>
+          <div role="group" aria-labelledby="dock-b"><h3 id="dock-b">Open a card</h3><div class="tools">{opens}</div></div>
+          <div role="group" aria-labelledby="dock-c"><h3 id="dock-c">Send it somewhere</h3><div class="map">{places}<i class="pin" aria-hidden="true"></i></div></div>
+          <div role="group" aria-labelledby="dock-d"><h3 id="dock-d">Make it yours</h3><div class="tools">{key("cards", "Settings", 'data-play="4" data-says="The settings of the island open."')}</div></div>
+        </div>
       </div>
-      <div class="helm">{play(0, "Send it some news", "News arrives on the island.")}{play(1, "Ask it a question", "Claude Code asks for permission on the island.")}{play(2, "Start or end a call", "The microphone on the island goes on or off.")}{play(40, "Music", "The island shows: Music.")}{play(41, "AI tools", "The island shows: Claude Code and Codex.")}{play(42, "Focus", "The island shows: Focus.")}{play(43, "To-do", "The island shows: To-do.")}{play(44, "Shelf", "The island shows: Shelf.")}{play(4, "Open its settings", "The settings of the island open.")}</div>
     </section>
 
     <section class="scene night" id="light" data-time="0.75" data-scene=""><canvas id="stars" aria-hidden="true"></canvas><div class="stage">

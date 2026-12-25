@@ -7,7 +7,7 @@ The one further down is the app itself, compiled for the web.
 ```sh
 npm start       # http://127.0.0.1:4173
 npm run pages   # writes the pages again, after a change to tools/pages.py
-npm test        # pages, links within the site, downloads, water, and the island with every button
+npm test        # pages, links within the site, downloads, and the island with every button
 npm run links   # asks for every address outside that the pages point to
 npm run deploy  # tests, then publishes to Cloudflare Pages
 ```
@@ -20,6 +20,7 @@ Pushing to GitHub does not publish anything.
 | `styles.css` | the pages |
 | `island.css` | the island at the top: its cards, looks and weather |
 | `src/main.js` | the start, and going to another page without a new load |
+| `src/brush.js` | a program for the graphics card, for the sky and the sea |
 | `src/sky.js` | the sky, whose hour follows the scrolling |
 | `src/isle.js` | the island at the top: springs, dragging, cards |
 | `src/story.js` | what moves on the first page as it is scrolled |
@@ -29,7 +30,8 @@ Pushing to GitHub does not publish anything.
 | `src/studio.js` | the colours and corners on the page of themes |
 | `src/spring.js`, `src/motion.js` | what the others move things with |
 | `src/early.js` | what has to be known before the page is drawn |
-| `src/real.js`, `src/island.js`, `src/water.js` | the real app: its buttons, its windows, and the water around it |
+| `src/real.js`, `src/island.js` | the real app: what the dock makes it do, and its windows |
+| `src/desk.js`, `src/sea.js` | the desktop under it: a terminal, a note, a call, and the sea behind them |
 | `assets/island.wasm` | the app. Written by `scripts/web.sh` in its own repository |
 | `assets/inter.woff2` | the typeface, under the SIL Open Font License |
 

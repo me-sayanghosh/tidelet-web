@@ -1,5 +1,6 @@
 // The sky behind it all. Five moments of a day, and every one in between, are
 // drawn on the graphics card at half size, and as a plain gradient without one.
+import { brush } from "./brush.js";
 import { calm } from "./motion.js";
 
 const rgb = (hex) => [16, 8, 0].map((by) => ((parseInt(hex, 16) >> by) & 255) / 255);
@@ -101,28 +102,10 @@ let [dense, late, resting, sink, plain] = [SHARP, 0, false, 0, ""];
 let paint = null;
 const eye = { x: 0, y: 0, tx: 0, ty: 0 };
 
-async function brush(canvas) {
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl) return null;
-  const program = gl.createProgram();
-  for (const [kind, text] of [[gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }"], [gl.FRAGMENT_SHADER, DRAW]]) {
-    const shader = gl.createShader(kind);
-    gl.shaderSource(shader, text);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  // Some drivers take long; the page goes on in the meantime.
-  const aside = gl.getExtension("KHR_parallel_shader_compile");
-  while (aside && !gl.isContextLost() && !gl.getProgramParameter(program, aside.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 30));
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const p = gl.getAttribLocation(program, "p");
-  gl.enableVertexAttribArray(p);
-  gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-  const to = Object.fromEntries(NAMES.map((n) => [n, gl.getUniformLocation(program, n)]));
+async function painter(canvas) {
+  const it = await brush(canvas, DRAW, NAMES);
+  if (!it) return null;
+  const { gl, to } = it;
   return (sky, now) => {
     const [w, h] = [Math.ceil(innerWidth * dense), Math.ceil(innerHeight * dense)];
     if (canvas.width !== w || canvas.height !== h) {
@@ -193,7 +176,7 @@ export function startSky(first) {
   turnTo(first, true);
   const canvas = document.querySelector("#sky canvas");
   const begin = async () => {
-    paint = await brush(canvas);
+    paint = await painter(canvas);
     painted = 0;
     canvas.classList.toggle("on", !!paint);
     soon();

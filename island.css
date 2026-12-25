@@ -307,3 +307,7 @@ html:not(.js) .card[data-card="menu"] { opacity: 1; visibility: visible; filter:
 html:not(.js) .card[data-card="menu"] ul { display: flex; flex-wrap: wrap; justify-content: center; }
 html:not(.js) .card[data-card="menu"] a { height: 36px; }
 html:not(.js) :is(.shell, .bar, .bubble, .tray, .card:not([data-card="menu"]), #isle a svg, #isle small) { display: none; }
+
+/* It makes room while the real app is right below it. */
+#isle { transition: translate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
+#isle.tucked:not(:focus-within) { translate: 0 -130px; }
