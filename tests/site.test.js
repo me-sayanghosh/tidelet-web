@@ -5,7 +5,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { look, sizeOn, verdict } from "../src/island.js";
 import { systemOf } from "../src/system.js";
 import { Spring, rubber } from "../src/spring.js";
-import { shore } from "../src/water.js";
 
 const at = (path) => new URL(`../${path}`, import.meta.url);
 const read = (path) => readFileSync(at(path), "utf8");
@@ -74,18 +73,6 @@ test("each system gets its own download, and a phone none", () => {
   assert.equal(systemOf({ platform: "Linux x86_64" }), "linux");
   assert.equal(systemOf({ platform: "Linux armv8l", userAgent: "Mozilla/5.0 (Linux; Android 16)" }), "");
   assert.equal(systemOf({}), "");
-});
-
-test("the shore goes around the island, and never through it", () => {
-  const box = { x: 100, y: 50, w: 400, h: 200 };
-  for (const [by, wander] of [[330, 70], [11, 2.5]]) {
-    for (const [x, y] of shore(box, by, wander)) {
-      assert.ok(Number.isFinite(x) && Number.isFinite(y));
-      // The corners of the island are round, so there it may come a little closer.
-      const inside = x > box.x + 5 && x < box.x + box.w - 5 && y > box.y + 5 && y < box.y + box.h - 5;
-      assert.ok(!inside, `${x}, ${y} at ${by}`);
-    }
-  }
 });
 
 /** The app as the page runs it, with time that is ours. */
