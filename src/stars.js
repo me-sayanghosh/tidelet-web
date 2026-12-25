@@ -29,7 +29,13 @@ export function stars(canvas, signal) {
   const layers = Array.from({ length: DEEP }, () => document.createElement("canvas"));
   let [made, hung] = ["", 0];
   const depth = (light) => Math.min(DEEP - 1, Math.floor(((light - 0.35) / 0.65) * DEEP));
-  /** Hangs up the dots until there are `many`. */
+  /** They take some fifty megabytes on a large screen, so they go when it is over. */
+  const drop = () => {
+    if (!made) return;
+    made = "";
+    for (const c of [...layers, canvas]) c.width = c.height = 0;
+  };
+  /** Hangs up the dots until there are `many`, and says whether all are there. */
   const hang = (many, w, low, dot, dense) => {
     const size = [w, low, dot, dense].join();
     if (made !== size) {
@@ -39,22 +45,26 @@ export function stars(canvas, signal) {
     }
     const pens = layers.map((l) => l.getContext("2d"));
     for (const pen of pens) (pen.setTransform(dense, 0, 0, dense, 0, 0), (pen.fillStyle = "#c9d6ff"));
-    for (; hung < many; hung++) {
+    // Coming back from below, all are missing at once. They come in a few pictures.
+    const now = Math.min(many, hung + 1600);
+    for (; hung < now; hung++) {
       const [x, y, light] = sky[hung];
       const pen = pens[depth(light)];
       pen.globalAlpha = light * (1 - 4.5 * Math.max(0, y - 0.8));
       pen.fillRect(x * w, y * low, dot, dot);
     }
+    return hung >= many;
   };
 
   const draw = () => {
     asked = 0;
+    const p = calm.matches ? 0.55 : read;
+    if (p <= 0.12 || p >= 1) return drop();
     const [w, h, dense] = [canvas.clientWidth, canvas.clientHeight, Math.min(2, devicePixelRatio || 1)];
     if (canvas.width !== Math.round(w * dense) || canvas.height !== Math.round(h * dense)) [canvas.width, canvas.height] = [Math.round(w * dense), Math.round(h * dense)];
     on.setTransform(dense, 0, 0, dense, 0, 0);
     on.clearRect(0, 0, w, h);
     // First they all come out, then the bright ones gather, and most go dark again.
-    const p = calm.matches ? 0.55 : read;
     const out = part(p, 0.12, 0.32) * (1 - part(p, 0.88, 1));
     const near = part(p, 0.34, 0.51);
     const drawn = near * near * (3 - 2 * near);
@@ -63,7 +73,7 @@ export function stars(canvas, signal) {
 
     const came = part(p, 0.12, 0.32);
     if (came) {
-      hang(ALL * came, w, low, dot, dense);
+      if (!hang(ALL * came, w, low, dot, Math.min(1.5, dense))) soon();
       // On the way back they do not come down one by one, but fade together.
       on.globalAlpha = (0.75 - 0.4 * drawn) * (1 - part(p, 0.88, 1)) * Math.min(1, (ALL * came) / hung);
       layers.forEach((l, i) => {

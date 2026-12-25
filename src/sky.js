@@ -1,6 +1,6 @@
 // The sky behind it all. Five moments of a day, and every one in between, are
 // drawn on the graphics card at half size, and as a plain gradient without one.
-import { brush } from "./brush.js";
+import { brush, pace } from "./brush.js";
 import { calm, pane } from "./motion.js";
 
 const rgb = (hex) => [16, 8, 0].map((by) => ((parseInt(hex, 16) >> by) & 255) / 255);
@@ -97,8 +97,8 @@ const NAMES = ["room", "at", "look", "high", "middle", "low", "cloud", "light", 
 
 const root = document.documentElement;
 const SHARP = innerWidth < 700 ? 0.6 : 0.5;
-let [aim, time, asked, last, painted] = [0, 0, 0, 0, 0];
-let [dense, late, resting, sink, plain, dressed] = [SHARP, 0, false, 0, "", 0];
+let [aim, time, painted] = [0, 0, 0];
+let [resting, sink, plain, dressed] = [false, 0, "", 0];
 let paint = null;
 const eye = { x: 0, y: 0, tx: 0, ty: 0 };
 
@@ -107,6 +107,7 @@ async function painter(canvas) {
   if (!it) return null;
   const { gl, to } = it;
   return (sky, now) => {
+    const dense = SHARP * going.part;
     const [w, h] = [Math.ceil(pane.wide * dense), Math.ceil(pane.high * dense)];
     if (canvas.width !== w || canvas.height !== h) {
       [canvas.width, canvas.height] = [w, h];
@@ -137,33 +138,27 @@ function wear(sky) {
   document.querySelector("meta[name=theme-color]")?.setAttribute("content", top);
 }
 
-function tick(t) {
-  asked = 0;
-  const by = Math.min(0.1, (t - last) / 1000 || 0.016);
-  last = t;
+/** Clouds are slow: at rest, fifteen pictures a second are plenty. It is thirty while
+    the pointer moves, and sixty while the hour turns, however fast the screen is. */
+const going = pace((t, gap) => {
+  const by = Math.min(0.1, gap / 1000 || 0.016);
   const turning = Math.abs(aim - time) > 0.0005;
   time = turning && !calm.matches ? time + (aim - time) * (1 - Math.exp(-7 * by)) : aim;
   eye.x += (eye.tx - eye.x) * Math.min(1, 3 * by);
   eye.y += (eye.ty - eye.y) * Math.min(1, 3 * by);
-  // Clouds are slow, so thirty pictures a second are plenty for them, and sixty
-  // while the hour turns, however fast the screen is.
-  if (t - painted > (turning ? 13 : 30)) {
-    if (painted && t - painted < 400) late = t - painted > 60 ? late + 1 : Math.max(0, late - 1);
-    if (late > 12) {
-      late = 0;
-      if (dense > 0.26) dense *= 0.7;
-      else resting = true;
-    }
+  const due = t - painted > (turning ? 13 : 28);
+  if (due) {
     painted = t;
     const sky = skyAt(time);
     wear(sky);
     paint?.(sky, calm.matches ? 40 : 40 + t / 1000);
   }
-  if (turning || !(calm.matches || resting)) soon();
-}
-function soon() {
-  if (!asked && !document.hidden) asked = requestAnimationFrame(tick);
-}
+  if (turning) return 0;
+  // It may stop only once the hour it stops at is drawn.
+  if (calm.matches || resting) return due ? undefined : 20;
+  return Math.hypot(eye.tx - eye.x, eye.ty - eye.y) > 0.004 ? 20 : 54;
+}, () => (resting = true));
+const soon = () => going.soon();
 
 /** 0 is the morning, 0.5 dusk, 0.75 night and 1 the next sunrise. */
 export function turnTo(next, now = false) {

@@ -1,5 +1,5 @@
 // The picture behind the small desktop: the cover of "Low Sun", come to life.
-import { brush } from "./brush.js";
+import { brush, pace } from "./brush.js";
 import { calm } from "./motion.js";
 
 const DRAW = `
@@ -69,16 +69,20 @@ void main() {
   gl_FragColor = vec4(c + (grain(gl_FragCoord.xy) - .5) / 200., 1.);
 }`;
 
+/** More dots than this are not seen on water, only paid for. */
+const MOST = 560000;
+
 /** Draws it on `canvas` while that is in view. Without a graphics card there is a plain dusk. */
 export async function sea(canvas, signal) {
   const it = await brush(canvas, DRAW, ["room", "now", "line"]);
   if (!it || signal.aborted) return;
   const { gl, to } = it;
-  let [asked, painted, seen] = [0, 0, false];
+  let [seen, still] = [false, calm.matches];
   const paint = (t) => {
-    const dense = Math.min(devicePixelRatio || 1, 1.25);
-    const [w, h] = [Math.ceil(canvas.clientWidth * dense), Math.ceil(canvas.clientHeight * dense)];
-    if (!w || !h) return;
+    const { w: wide, h: high } = size;
+    if (!wide || !high) return;
+    const dense = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(MOST / (wide * high))) * going.part;
+    const [w, h] = [Math.ceil(wide * dense), Math.ceil(high * dense)];
     if (canvas.width !== w || canvas.height !== h) {
       [canvas.width, canvas.height] = [w, h];
       gl.viewport(0, 0, w, h);
@@ -89,23 +93,26 @@ export async function sea(canvas, signal) {
     gl.uniform1f(to.now, calm.matches ? 20 : 20 + t / 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const tick = (t) => {
-    asked = 0;
-    // Water is slow, so thirty pictures a second are plenty.
-    if (t - painted > 30) paint((painted = t));
-    if (!calm.matches) soon();
-  };
-  const soon = () => {
-    if (!asked && seen && !document.hidden) asked = requestAnimationFrame(tick);
-  };
+  const size = { w: canvas.clientWidth, h: canvas.clientHeight };
+  // Water is slow, so some twenty-five pictures a second are plenty.
+  const going = pace((t) => {
+    if (!seen) return undefined;
+    paint(t);
+    return still ? undefined : 26;
+  }, () => (still = true));
+  const soon = () => seen && going.soon();
   const sight = new IntersectionObserver((all) => ((seen = all.at(-1).isIntersecting), soon()));
   sight.observe(canvas);
-  const sized = new ResizeObserver(() => seen && paint(performance.now()));
+  const sized = new ResizeObserver(() => {
+    Object.assign(size, { w: canvas.clientWidth, h: canvas.clientHeight });
+    if (seen) paint(performance.now());
+  });
   sized.observe(canvas);
   document.addEventListener("visibilitychange", soon, { signal });
   canvas.addEventListener("webglcontextlost", () => ((seen = false), canvas.classList.remove("on")), { signal });
   signal.addEventListener("abort", () => {
     seen = false;
+    going.stop();
     sight.disconnect();
     sized.disconnect();
     gl.getExtension("WEBGL_lose_context")?.loseContext();
