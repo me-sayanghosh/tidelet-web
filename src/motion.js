@@ -60,6 +60,13 @@ export function spot(part) {
   return { top, bottom: top + s.height, height: s.height };
 }
 
+/** What moves for ever in `parts` rests while they are out of the window. */
+export function rests(parts, signal) {
+  const sight = new IntersectionObserver((all) => all.forEach(({ target, isIntersecting }) => target.classList.toggle("away", !isIntersecting)), { rootMargin: "60px" });
+  for (const part of parts) sight.observe(part);
+  signal.addEventListener("abort", () => sight.disconnect());
+}
+
 /** All that has to know at once where the page has been scrolled to. */
 const followers = new Set();
 export const moved = () => followers.forEach((f) => f());

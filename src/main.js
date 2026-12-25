@@ -2,7 +2,7 @@
 // is shown. Going to another page changes its words; the sky and the island stay.
 import { glideTo, halt, startGlide } from "./glide.js";
 import { atPage, howFar, startIsle } from "./isle.js";
-import { calm, follow, pane, spot } from "./motion.js";
+import { calm, follow, pane, rests, spot } from "./motion.js";
 import { real } from "./real.js";
 import { marks, startShow } from "./show.js";
 import { letSink, startSky, turnTo } from "./sky.js";
@@ -46,6 +46,7 @@ function begin(first) {
     const asked = $(`#os-${location.hash.slice(1)}`);
     if (asked) asked.checked = true;
   }
+  rests(document.querySelectorAll(".shelf, .desk"), signal);
   marks();
 }
 

@@ -101,6 +101,7 @@
 .weather i:nth-child(5) { left: 72%; top: 62%; animation-delay: -5.6s, -1.7s !important; }
 .weather i:nth-child(6) { left: 88%; top: 40%; animation-delay: -3.1s, -2.4s !important; }
 .weather i:nth-child(7) { left: 93%; top: 84%; animation-delay: -6.2s, -0.8s !important; }
+.away .weather::before, .away .weather i { animation-play-state: paused; }
 @keyframes falling { to { transform: translateY(160px); } }
 @keyframes pouring { to { transform: skewX(-8deg) translateY(160px); } }
 @keyframes wander { 0% { translate: -14px 10px; } 40% { translate: 18px -16px; } 75% { translate: 30px 12px; } 100% { translate: -6px -22px; } }
@@ -295,6 +296,8 @@
 .tool > small { font-size: 12px; color: var(--small, rgb(var(--on) / 0.6)); }
 .tool > .busy { color: var(--accent) !important; }
 .busy::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: currentColor; animation: beat 1.3s infinite; }
+/* A card that is closed is not seen, but would go on moving. */
+:is(.card, .page):not(.on) .busy::before { animation: none; }
 @keyframes beat { 50% { opacity: 0.6; scale: 0.55; } }
 .dial { position: absolute; top: 9px; right: 68px; display: grid; justify-items: center; width: 46px; }
 .dial + .dial { right: 0; }

@@ -214,6 +214,7 @@ main:focus { outline: 0; }
 .log .asks { color: #ffc06b; } .log .asks::before { content: "?"; }
 .log :is(.busy, .asks)::before { animation: blink 1s steps(2, jump-none) infinite; }
 .log button { margin-left: 10px; padding: 1px 14px; border: 0; border-radius: 7px; background: #ffc06b; color: #221400; font: inherit; font-weight: 650; cursor: pointer; }
+.desk.away .log p::before, .desk.away .who span b { animation-play-state: paused; }
 @keyframes said { from { opacity: 0; transform: translateY(8px); } }
 @keyframes blink { from { opacity: 1; } to { opacity: 0.3; } }
 
