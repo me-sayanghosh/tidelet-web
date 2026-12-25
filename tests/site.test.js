@@ -148,8 +148,10 @@ test("the island starts, and every button of the page does something with it", a
   run(1);
   assert.ok(look(it, 0).shown);
   const asked = [...read("index.html").matchAll(/data-play="(\d+)"/g)].map((m) => Number(m[1]));
-  assert.ok(asked.length > 25);
-  for (const what of new Set([...asked, 10, 12, 18, 40])) {
+  const made = [...read("index.html").matchAll(/data-make="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(made)].sort(), ["ask", "call", "tests"]);
+  assert.ok(asked.length > 24);
+  for (const what of new Set([...asked, 0, 1, 2, 10, 12, 18, 40])) {
     const before = look(it, 0).turn + look(it, 1).turn;
     it.play(what);
     run(1);
