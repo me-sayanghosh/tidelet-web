@@ -3,6 +3,9 @@
 (() => {
   const root = document.documentElement;
   root.classList.add("js");
+  // Where Tidelet cannot be installed. An iPad says it is a Mac.
+  const { userAgent, maxTouchPoints } = navigator;
+  if (/android|iphone|ipad|ipod/i.test(userAgent) || (/macintosh/i.test(userAgent) && maxTouchPoints > 1)) root.classList.add("hand");
   // Phones and tablets, weak computers, and those who save data or want no glass.
   const { deviceMemory = 8, hardwareConcurrency = 8, connection } = navigator;
   const wants = (what) => matchMedia(`(${what})`).matches;

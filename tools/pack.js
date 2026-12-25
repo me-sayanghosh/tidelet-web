@@ -23,7 +23,7 @@ mkdirSync(at("packed"));
 const hash = createHash("sha256").update(readFileSync(at("assets/island.wasm"))).digest("hex").slice(0, 8);
 renameSync(at("assets/island.wasm"), at(`packed/island-${hash}.wasm`));
 writeFileSync(at("src/real.js"), change(read("src/real.js"), "/assets/island.wasm", `/packed/island-${hash}.wasm`));
-writeFileSync(at("all.css"), '@import "./styles.css";\n@import "./island.css";\n');
+writeFileSync(at("all.css"), '@import "./styles.css";\n@import "./island.css";\n@import "./phone.css";\n');
 
 const names = ["--outdir=packed", "--entry-names=[name]-[hash]", "--chunk-names=[name]-[hash]"];
 esbuild("src/main.js", "--bundle", "--splitting", "--format=esm", ...names, "--metafile=main.json");
@@ -40,11 +40,11 @@ for (const page of globSync(["*.html", "*/index.html"], { cwd: out })) {
   const own = ["story", "real", "studio"].filter((n) => html.includes(`modulepreload" href="/src/${n}.js"`)).map((n) => from(`src/${n}.js`));
   const first = [...new Set([...needs(main), ...own, ...own.flatMap(needs)])].filter((n) => n !== main);
   html = html.replace(/\n  <link rel="modulepreload"[^>]*>/g, "");
-  html = change(html, '<link rel="stylesheet" href="/styles.css">\n  <link rel="stylesheet" href="/island.css">', `<link rel="stylesheet" href="/${css}">`);
+  html = change(html, '<link rel="stylesheet" href="/styles.css">\n  <link rel="stylesheet" href="/island.css">\n  <link rel="stylesheet" href="/phone.css">', `<link rel="stylesheet" href="/${css}">`);
   html = change(html, '"/src/early.js"', `"/${early}"`);
   html = change(html, '<script type="module" src="/src/main.js"></script>', [`<script type="module" src="/${main}"></script>`, ...first.map((n) => `<link rel="modulepreload" href="/${n}">`)].join("\n  "));
-  if (/["(]\/?(src\/|styles\.css|island\.css)/.test(html)) throw new Error(`${page} still asks for what is not published`);
+  if (/["(]\/?(src\/|styles\.css|island\.css|phone\.css)/.test(html)) throw new Error(`${page} still asks for what is not published`);
   writeFileSync(at(page), html);
 }
-for (const what of ["src", "styles.css", "island.css", "all.css", "main.json", "rest.json"]) rmSync(at(what), { recursive: true });
+for (const what of ["src", "styles.css", "island.css", "phone.css", "all.css", "main.json", "rest.json"]) rmSync(at(what), { recursive: true });
 for (const name of Object.keys(made).sort()) console.log(String(made[name].bytes).padStart(7), basename(name));

@@ -17,6 +17,8 @@ const tell = (what, detail) => events.dispatchEvent(new CustomEvent(what, { deta
 /** In the order they are swiped through. */
 const DECK = ["menu", "music", "ai", "focus", "todo"];
 const GAP = 8;
+/** How high `.inside` is: more than any card. */
+const DEEP = 560;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const say = (text) => (document.querySelector("#said").textContent = text);
 
@@ -27,20 +29,26 @@ const deckCard = () => on.visitor ?? (on.news ? null : on.scene);
 
 /* Where all of it is, and where it goes. */
 const s = Object.fromEntries(["w", "h", "x", "y", "wide", "tall", "slip", "side", "getX", "getY", "getBig", "menuX", "menuY", "menuBig"].map((n) => [n, new Spring()]));
-const pillHeight = () => (matchMedia("(pointer: coarse)").matches ? 42 : 36.67);
+/** On a phone it floats at the bottom, under the thumb. Its bar stays there, and
+    the cards rise out of it. phone.css asks the same. */
+const thumb = matchMedia("(max-width: 700px) and (orientation: portrait)");
+export const low = () => thumb.matches;
+const coarse = matchMedia("(pointer: coarse)");
+const pillHeight = () => (low() ? 50 : coarse.matches ? 42 : 36.67);
 const broad = () => Math.min(460, pane.wide - 16);
 let [haze, asked, last, shown] = [0, 0, 0, undefined];
 let grab = null;
 let [over, dragged, invited, timer, newsTimer] = [false, false, false, 0, 0];
 /** Whether it stands in the corner, since the real app is in its place. */
 let aside = false;
-const parts = Object.fromEntries(["hull", "shell", "skin", "rim", "light", "inside", "moving", "get", "to-menu"].map((n) => [n, $(`.${n}`)]));
+const parts = Object.fromEntries(["hull", "shell", "skin", "rim", "light", "inside", "moving", "get", "to-menu", "bar", "shut"].map((n) => [n, $(`.${n}`)]));
 
 function size(v) {
-  if (v === null) return [aside ? pillHeight() : 204, pillHeight()];
+  if (v === null) return [aside ? pillHeight() : low() ? 212 : 204, pillHeight()];
   const it = card(v);
-  if (v === "ai") return [broad(), $(".page.on", it).offsetHeight];
-  return [v === "news" ? Math.min(Number(it.dataset.wide), broad()) : broad(), it.offsetHeight];
+  if (v === "news") return [Math.min(Number(it.dataset.wide), broad()), it.offsetHeight];
+  const bar = low() ? pillHeight() : 0;
+  return [broad(), (v === "ai" ? $(".page.on", it) : it).offsetHeight + bar];
 }
 
 /** Sends everything to where it belongs now. */
@@ -51,20 +59,23 @@ function settle() {
   const [pill, ears] = [pillHeight(), flush ? 9 : 0];
   s.w.send(w);
   s.h.send(h);
-  s.y.send(flush ? 0 : 8);
+  s.y.send(flush ? 0 : low() ? -10 : 8);
   // The two round buttons go beside it, or below where there is no room.
   const room = pane.wide;
-  const beside = room >= w + 2 * (pill + GAP + ears) + 8;
+  const beside = low() || room >= w + 2 * (pill + GAP + ears) + 8;
   // In the corner there is room for both only on a wide screen.
   const alone = aside && v === null && room < 700;
   const end = room / 2 - (room < 700 ? 8 : 16);
-  s.side.send(aside ? Math.max(0, end - w / 2 - (alone || !beside ? 0 : GAP + ears + pill)) : 0);
+  // On a phone the bar and the button beside it are in the middle together.
+  const pair = low() && v === null ? -(pill + GAP + ears) / 2 : 0;
+  s.side.send(aside ? Math.max(0, end - w / 2 - (alone || !beside ? 0 : GAP + ears + pill)) : pair);
   // The menu has a link of its own to the download.
-  const spare = alone || (v === "menu" && !beside);
+  const spare = alone || (low() ? v !== null : v === "menu" && !beside);
   s.getBig.send(spare ? 0 : 1);
   parts.get.inert = spare;
-  const menu = v !== null && v !== "news" && v !== "menu";
-  const drop = flush ? 6 : 0;
+  const deck = v !== null && v !== "news";
+  const menu = deck && v !== "menu" && !low();
+  const drop = low() ? -pill - (flush ? 6 : 0) : flush ? 6 : 0;
   s.getX.send(beside ? w / 2 + GAP + ears : menu ? GAP / 2 : -pill / 2);
   s.menuX.send(beside ? -w / 2 - GAP - ears - pill : -GAP / 2 - pill);
   for (const y of [s.getY, s.menuY]) y.send(beside ? drop : h + GAP);
@@ -72,6 +83,14 @@ function settle() {
   const back = parts["to-menu"];
   back.style.pointerEvents = menu ? "" : "none";
   back.tabIndex = menu ? 0 : -1;
+  const { bar } = parts;
+  // At the bottom, the bar stays under a card, with a cross to close it.
+  const stays = low() && deck;
+  bar.classList.toggle("on", v === null || stays);
+  bar.inert = v !== null && !stays;
+  parts.shut.classList.toggle("on", stays);
+  parts.shut.inert = !stays;
+  root.classList.toggle("asked", on.visitor !== null);
 
   if (v !== shown) {
     const before = shown;
@@ -80,9 +99,6 @@ function settle() {
       c.classList.toggle("on", c.dataset.card === v);
       c.inert = c.dataset.card !== v;
     }
-    const bar = $(".bar");
-    bar.classList.toggle("on", v === null);
-    bar.inert = v !== null;
     bar.setAttribute("aria-expanded", String(v === "menu"));
     root.dataset.view = v ?? "";
     if (v !== "music") sing(false, false);
@@ -156,6 +172,7 @@ function cut(w, h, r, inset = 0, shift = 0) {
 
 let look = { round: 42, corner: "round", pen: 1, behind: "" };
 let thick = "";
+let rowed = "";
 function place() {
   const [w, h] = [Math.max(0, s.w.at + s.wide.at), Math.max(0, s.h.at + s.tall.at)];
   const r = Math.min(h / 2, look.round);
@@ -163,7 +180,12 @@ function place() {
   const x = s.x.at + s.side.at;
   const resting = s.w.still && s.h.still && !s.wide.at && !s.tall.at && !s.wide.to && !s.tall.to;
   if (!resting) root.classList.remove("ground-glass");
-  parts.hull.style.transform = `translate(${x}px, ${s.y.at}px)`;
+  const under = low();
+  // From the bottom it grows upwards.
+  parts.hull.style.transform = `translate(${x}px, ${s.y.at - (under ? h : 0)}px)`;
+  parts.bar.style.width = under ? `${w}px` : "";
+  const row = under ? `translate(${-s.slip.at}px, ${h - pillHeight()}px)` : "";
+  if (row !== rowed) parts.bar.style.transform = parts.shut.style.transform = rowed = row;
   [shell.style.width, shell.style.height, shell.style.transform] = [`${w}px`, `${h}px`, `translateX(${-w / 2}px)`];
   shell.style.setProperty("--r", `${r}px`);
   // The larger it is, the thicker its glass.
@@ -177,9 +199,10 @@ function place() {
     rim.clipPath = `polygon(evenodd, ${cut(w, h, c)}, ${cut(w, h, c, look.pen)})`;
     inside.clipPath = `polygon(${cut(w, h, c, 0, side)})`;
   } else {
-    const top = root.dataset.flush === "true" ? 0 : r;
+    const flush = root.dataset.flush === "true";
+    const [top, foot] = [flush && !under ? 0 : r, flush && under ? 0 : r];
     skin.clipPath = rim.clipPath = "";
-    inside.clipPath = `inset(0 ${side}px ${480 - h}px round ${top}px ${top}px ${r}px ${r}px)`;
+    inside.clipPath = `inset(0 ${side}px ${DEEP - h}px round ${top}px ${top}px ${foot}px ${foot}px)`;
   }
   const moving = parts.moving.style;
   moving.filter = haze > 0.1 && !lean() ? `blur(${haze}px)` : "";
@@ -379,7 +402,7 @@ function backToSong() {
 export function sing(yes, again = true) {
   const it = card("music");
   if (singing() === yes) return;
-  it.style.setProperty("--tall", `${Math.min(480, Math.max(300, innerHeight - 90))}px`);
+  it.style.setProperty("--tall", `${Math.min(480, Math.max(300, innerHeight - (low() ? 150 : 90)))}px`);
   it.classList.toggle("singing", yes);
   $(".words-on").setAttribute("aria-pressed", String(yes));
   sungLine = -2;
@@ -602,12 +625,14 @@ function hands() {
     const now_ = deckCard();
     const more = grab.side ? now_ !== null && DECK[DECK.indexOf(now_) + (x < 0 ? 1 : -1)] !== undefined : view() !== null;
     const shift = rubber(x, more ? 46 : 18);
-    const up = rubber(Math.max(0, -y), s.h.to * 0.45);
-    const down = rubber(Math.max(0, y), 16);
+    // Towards the edge it hangs from, and away from it.
+    const push = low() ? y : -y;
+    const up = rubber(Math.max(0, push), s.h.to * 0.45);
+    const down = rubber(Math.max(0, -push), 16);
     s.x.set(shift);
     s.wide.set(Math.abs(shift) * 0.3 - up * 0.08);
     s.tall.set(down - up - Math.abs(shift) * 0.06);
-    haze = more ? Math.min(1, Math.max(Math.abs(x), -y, 0) / 80) * 8 : 0;
+    haze = more ? Math.min(1, Math.max(Math.abs(x), push, 0) / 80) * 8 : 0;
     soon();
   });
   const drop = (e) => {
@@ -621,7 +646,7 @@ function hands() {
     s.tall.send(0);
     if (dragged && e.type !== "pointercancel") {
       if (goes(g.dx, g.vx)) (swipe(g.dx < 0 ? 1 : -1), tell("step"));
-      else if (g.dy < 0 && goes(g.dy, g.vy)) (shut(), tell("step"));
+      else if ((low() ? g.dy > 0 : g.dy < 0) && goes(g.dy, g.vy)) (shut(), tell("step"));
     }
     soon();
   };
@@ -673,7 +698,8 @@ function keys() {
   const bar = $(".bar");
   // From the keyboard, the first link is next.
   const toMenu = (byKey) => (open("menu"), byKey && $("#menu a").focus());
-  bar.onclick = (e) => toMenu(!e.detail);
+  bar.onclick = (e) => (view() === "menu" ? close() : toMenu(!e.detail));
+  parts.shut.onclick = (e) => (shut(), e.detail || bar.focus());
   $(".to-menu").onclick = (e) => (clearTimeout(timer), toMenu(!e.detail));
   // Its card may be shorter than the menu, so the pointer is outside: it waits for it.
   for (const b of all("[data-go]")) b.onclick = (e) => ((invited = true), open(b.dataset.go), e.detail || $("button", card(b.dataset.go))?.focus());
@@ -732,10 +758,12 @@ export function startIsle() {
   music();
   focus();
   todo();
-  s.y.set(-70);
+  s.y.set(low() ? 70 : -70);
   wear({});
   for (const n of ["w", "h", "side", "getX", "getY", "getBig", "menuX", "menuY", "menuBig"]) s[n].set(s[n].to);
   addEventListener("resize", settle);
+  // Turned on its side, a phone has it at the top again.
+  thumb.addEventListener("change", () => ((rowed = ""), (parts.bar.style.transform = parts.shut.style.transform = ""), settle()));
   addEventListener("offline", () => news({ title: "You are offline", note: "This page still works", sign: "alert", hue: "var(--wait)" }));
   addEventListener("online", () => news({ title: "Back online", sign: "check", hue: "var(--good)", slim: true }));
   root.classList.add("ready");

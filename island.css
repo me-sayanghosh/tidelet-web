@@ -160,7 +160,7 @@
 #isle[data-flush="true"] .fillet { display: block; }
 #isle[data-flush="true"] .skin { border-top-left-radius: 0; border-top-right-radius: 0; }
 
-.inside { position: absolute; top: 0; left: calc(var(--w) / -2); width: var(--w); height: 480px; contain: layout size style; touch-action: none; }
+.inside { position: absolute; top: 0; left: calc(var(--w) / -2); width: var(--w); height: 560px; contain: layout size style; touch-action: none; }
 .moving { position: absolute; inset: 0; }
 
 .bubble { display: grid; place-items: center; width: var(--pill); height: var(--pill); color: var(--words); }

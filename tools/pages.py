@@ -30,6 +30,7 @@ ICONS = {
     "pause": ("M7.600 4h1.300A1.600 1.600 0 0 1 10.500 5.600v12.800A1.600 1.600 0 0 1 8.900 20H7.600A1.600 1.600 0 0 1 6 18.400V5.600A1.600 1.600 0 0 1 7.600 4Zm7.500 0h1.300A1.600 1.600 0 0 1 18 5.600v12.800a1.600 1.600 0 0 1-1.600 1.600h-1.300a1.600 1.600 0 0 1-1.600-1.600V5.600A1.600 1.600 0 0 1 15.100 4Z", "", 0),
     "quiet": ("M3 9.600h3.200l4.400-3.800v12.400l-4.400-3.800H3Z", "M14.200 9.400c1.200 1.500 1.200 3.700 0 5.200", 1.8),
     "loud": ("M3 9.600h3.200l4.400-3.800v12.400l-4.400-3.800H3Z", "M14.200 9.400c1.200 1.500 1.200 3.700 0 5.200M17.200 6.800c2.700 3 2.700 7.400 0 10.400", 1.8),
+    "fold": ("", "m6 9.400 6 6 6-6", 2.5),
     "stop": ("", "m7 7 10 10M17 7 7 17", 2.6),
     "cross": ("", "m7 7 10 10M17 7 7 17", 2.6),
     "check": ("", "m5.400 12.800 4.500 4.400 8.700-10", 2.6),
@@ -94,6 +95,7 @@ ISLE = f'''  <header id="isle" data-look="glass">
       <div class="shell" aria-hidden="true"><div class="skin"><span class="ground"></span><span class="weather">{FLIES}</span><i class="light"></i><i class="rim"></i></div><i class="fillet a"></i><i class="fillet b"></i></div>
       <div class="inside"><div class="moving">
         <button class="bar" type="button" aria-expanded="false" aria-controls="menu">{icon("tidelet", 20)}<span class="here">Tidelet</span><span class="sr">, open the menu</span><span class="end" aria-hidden="true"><svg class="dial-ring read on" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8.5"/><circle class="full" cx="12" cy="12" r="8.5" pathLength="100"/></svg>{BARS}<span class="left"></span></span></button>
+        <button class="shut" type="button" aria-label="Close the card" inert>{icon("fold", 24)}</button>
         <nav class="card" id="menu" data-card="menu" aria-label="Main"><i class="marker"></i><ul>{menu}</ul><div class="tray"><span>Cards to try</span>{tray}</div></nav>
         <section class="card" data-card="music" aria-label="Music">
           <div class="sleeve">{"".join(sleeve(n, "isle-" + n, f' data-sleeve="{n}"') for n in SLEEVES)}</div>
@@ -140,7 +142,7 @@ FOOTER = f'''  <footer class="foot">
       <div><h2>Tidelet {VERSION}</h2><p class="fine">A small island for Windows, Mac and Linux.<br>Free to use, with no account.</p></div>
       <nav aria-label="Pages"><h2>Pages</h2><ul><li><a href="/features/">Features</a></li><li><a href="/ai/">AI</a></li><li><a href="/themes/">Themes</a></li><li><a href="/guide/">Guide</a></li><li><a href="/download/">Download</a></li></ul></nav>
       <nav aria-label="About Tidelet"><h2>About</h2><ul><li><a href="/changelog/">Changelog</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="{REPO}">Releases on GitHub</a></li><li><a href="{REPO}/issues">Report a problem</a></li></ul></nav>
-      <nav aria-label="Install"><h2>Install</h2><ul><li><a href="/download/#windows">Windows<small>10 or 11, 64-bit</small></a></li><li><a href="/download/#mac">macOS<small>13 or later, Apple silicon and Intel</small></a></li><li><a href="/download/#linux">Linux<small>deb, rpm and tar.gz</small></a></li></ul></nav>
+      <nav class="wide" aria-label="Install"><h2>Install</h2><ul><li><a href="/download/#windows">Windows<small>10 or 11, 64-bit</small></a></li><li><a href="/download/#mac">macOS<small>13 or later, Apple silicon and Intel</small></a></li><li><a href="/download/#linux">Linux<small>deb, rpm and tar.gz</small></a></li></ul></nav>
     </div>
     <p class="legal fine">Tidelet is made by Sayan Ghosh. Anthropic, OpenAI, GitHub, Microsoft and Apple have no part in it. Claude Code, Codex, GitHub, Windows and macOS are names of their owners. The songs, sessions and messages on this site are examples.</p>
   </footer>
@@ -199,6 +201,7 @@ def page(path, name, time, title, text, body, index=True):
   <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/island.css">
+  <link rel="stylesheet" href="/phone.css">
   <script src="/src/early.js"></script>
   <script type="module" src="/src/main.js"></script>{scripts}{extra}
 </head>
@@ -219,6 +222,16 @@ def play(n, text, says, cls="button quiet small", more=""):
 
 def shows(what, text, cls="button"):
     return f'<button class="{cls}" type="button" data-show="{what}">{text}</button>'
+
+
+def send(cls="button"):
+    """Tidelet is not for phones, so a phone hands the address on to a computer."""
+    return f'<button class="{cls} on-hand" type="button" data-send>{icon("send", 20)}Send it to my computer</button>'
+
+
+def jump(*places):
+    """A way around a long page, for phones."""
+    return '<nav class="jump" aria-label="On this page"><ul>' + "".join(f'<li><a href="#{to}">{name}</a></li>' for to, name in places) + "</ul></nav>"
 
 
 def command(text, wide=False):
@@ -251,7 +264,7 @@ four = "".join(f'''
 
 def four_looks(time=""):
     return f'''<section class="four"{time}>
-      <header><p class="since">Since 1.0.0</p><h2>Four with weather.</h2><p>Rain, snow or fireflies, behind any open card. Click a card, and your island up there changes into it.</p></header>
+      <header><p class="since">Since 1.0.0</p><h2>Four with weather.</h2><p>Rain, snow or fireflies, behind any open card. Pick one, and the island of this page puts it on.</p></header>
       <div class="shelf" role="group" aria-label="Looks with weather">{four}
       </div>
       <p class="fine">Any look goes with any weather. It rests while you are on battery.</p>
@@ -262,8 +275,8 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
     <section class="hero" data-time="0">
       <h1><span class="name"><span>T</span>idelet</span> <span class="what">A small island for Windows, Mac and&nbsp;Linux</span></h1>
       <div class="start">
-        <p>Your music, your AI tools, your calls and your day, on one small bar that floats above it all, wherever you put it. The menu up there moves like the real one. Try it.</p>
-        <div class="row"><a class="button" href="/download/">Download Tidelet</a><a class="button quiet" href="/features/">See what it does</a><a class="badge" href="{REPO}/releases"><img src="/assets/icon.svg" alt="" width="34" height="34"><span><small>Version {VERSION}</small><b>Free, 2 to 6 MB</b></span></a></div>
+        <p>Your music, your AI tools, your calls and your day, on one small bar that floats above it all, wherever you put it. The menu of this page moves like the real one. Try it.</p>
+        <div class="row">{send()}<a class="button on-desk" href="/download/">Download Tidelet</a><a class="button quiet" href="/features/">See what it does</a><a class="badge" href="{REPO}/releases"><img src="/assets/icon.svg" alt="" width="34" height="34"><span><small>Version {VERSION}</small><b>Free, 2 to 6 MB</b></span></a></div>
       </div>
     </section>
 
@@ -283,7 +296,7 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
 • Wants to run: npm run deploy:staging</pre>
       <h2>Nothing runs without your click.</h2>
       <div class="tell">
-        <p>When Claude Code wants to run a command, the island shows you all of it. Allow it or deny it from wherever you are. If you do not answer, it asks in its own window as always. When it is done, its last reply is up there to read.</p>
+        <p>When Claude Code wants to run a command, the island shows you all of it. Allow it or deny it from wherever you are.<span class="wide"> If you do not answer, it asks in its own window as always. When it is done, its last reply is there to read.</span></p>
         <p><a href="/ai/">For Claude Code, Codex, Antigravity, Copilot and Cursor</a></p>
       </div>
     </div></section>
@@ -293,21 +306,21 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
       <h2>A word, then quiet again.</h2>
       <div class="tell">
         <p>Your microphone is in use. A meeting is near. The tests have passed. The island says so for a few seconds, and is a narrow bar again. Press one to see it.</p>
-        <p>Your own scripts can use it too, with one line: <code>tidelet push "Backup done"</code></p>
+        <p class="wide">Your own scripts can use it too, with one line: <code>tidelet push "Backup done"</code></p>
       </div>
     </div></section>
 
     <section class="scene" id="pull" data-time="0.29" data-scene="focus"><div class="stage">
       <svg class="line" aria-hidden="true"><path/></svg>
       <h2>Tug it. It tugs back.</h2>
-      <div class="tell"><p>Drag this island sideways: it stretches like taffy, lets go, and brings the next card along. A push upwards shuts it. The waterline below feels every tug, and you can pluck it yourself.</p></div>
+      <div class="tell"><p>Drag this island sideways: it stretches like taffy, lets go, and brings the next card along. <span class="wide">A push upwards shuts it. </span>The waterline feels every tug, and you can pluck it yourself.</p></div>
     </div></section>
 
     <section class="scene" id="look" data-time="0.5" data-scene="music" data-small="focus"><div class="stage">
       <div class="swatches" role="group" aria-label="Looks">{swatches}</div>
       <h2>Dress it for the evening.</h2>
       <div class="tell">
-        <p>Eleven looks to start from, and then your own colours, corners, size and weather. Let it float, or set it flush against the edge. This site remembers your choice.</p>
+        <p>Eleven looks to start from, and then your own colours, corners, size and weather. Let it float, or set it flush against the edge.<span class="wide"> This site remembers your choice.</span></p>
         <p>The accent can follow <a href="/themes/">the cover of what plays</a>.</p>
         <div class="row"><button class="button" type="button" data-flush-it aria-pressed="false">Set it flush</button><a class="button quiet" href="/themes/">Open the studio</a></div>
       </div>
@@ -354,7 +367,7 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
 
     <section class="last" id="install" data-time="1"><h2>Set it afloat.</h2><div class="start">
       <p>It takes less time to install than to read this page. Drag it to where you like it, and it remembers that place on each of your screens.</p>
-      <div class="row"><a class="button" href="/download/">Download Tidelet {VERSION}</a><a class="button quiet" href="/guide/">Read the guide</a></div>
+      <div class="row">{send()}<a class="button on-desk" href="/download/">Download Tidelet {VERSION}</a><a class="button quiet" href="/guide/">Read the guide</a></div>
       <p class="fine">Free, for <a href="/download/#windows">Windows 10 and 11</a>, <a href="/download/#mac">macOS 13 or later</a> and <a href="/download/#linux">Linux with X11 or Wayland</a>. The programs are not signed yet, so expect a warning the first time.</p>
     </div></section>''')
 
@@ -392,13 +405,19 @@ GROUPS = [
 
 def group(name, text, items):
     rows = "".join(f'<li>{icon(i, 34)}<div><h3>{t}</h3><p>{p}</p></div>{shows(s, f"""Show me<span class="sr">: {t}</span>""", "button quiet show") if s else ""}</li>' for i, t, p, s in items)
-    return f'<section class="group"><div><h2>{name}</h2><p>{text}</p></div><ul>{rows}</ul></section>'
+    return f'<section class="group" id="{name.lower().replace(" ", "-")}"><div><h2>{name}</h2><p>{text}</p></div><ul>{rows}</ul></section>'
 
 
 def table(head, rows, cls=""):
     cells = "".join(f'<tr><th scope="row">{r[0]}</th>' + "".join(f'<td{f""" data-of="{head[i]}" """.rstrip() if head and len(r) > 2 else ""}>{c}</td>' for i, c in enumerate(r[1:], 1)) + "</tr>" for r in rows)
     top = "<thead><tr>" + "".join(f'<th scope="col">{h or """<span class="sr">What</span>"""}</th>' for h in head) + "</tr></thead>" if head else ""
     return f'<table class="sheet-table{cls}">{top}<tbody>{cells}</tbody></table>'
+
+
+def compare(name, head, rows, cls=""):
+    """A table that a phone shows one column of, whichever is picked."""
+    picks = "".join(f'<label><input type="radio" name="{name}"{" checked" if not i else ""}><span>{h}</span></label>' for i, h in enumerate(head[1:]))
+    return f'<div class="compare"><fieldset class="modes"><legend class="sr">Show</legend>{picks}</fieldset>{table(head, rows, cls)}</div>'
 
 
 def inner(title, text, body, more=""):
@@ -409,13 +428,14 @@ def inner(title, text, body, more=""):
 
 
 page("features/index.html", "Features", 0.25, "Features: music, calls, AI tools and your day | Tidelet", "Everything Tidelet shows on its small island: music and lyrics, calls, meetings, pull requests, focus, files, and what your AI tools are up to.", inner(
-    "All of it, on one bar", "Every button here sets off the real thing in miniature, on the island above. The names and numbers it shows are made up.",
+    "All of it, on one bar", "Every button here sets off the real thing in miniature, on the island. The names and numbers it shows are made up.",
     "\n      ".join(group(*g) for g in GROUPS) + f'''
-      <section><h2>One island, three systems</h2>{table(["", "Windows", "macOS", "Linux"], [
+      <section id="systems"><h2>One island, three systems</h2>{compare("system", ["", "Windows", "macOS", "Linux"], [
           ("Music, lyrics, timers, to-do, shelf", "Yes", "Yes", "Yes"), ("AI tools, keep awake, quiet hours", "Yes", "Yes", "Yes"), ("Mute a call", "Yes", "Yes", "Yes"),
           ("See-through looks", "Clear, without blur", "With blur", "Clear. X11 needs a compositor"), ("Shortcuts from any app", "Yes", "Yes", "On X11. On Wayland you bind them yourself"),
           ("Out of screenshots", "If you like", "If you like", "Not possible"), ("Around the camera", "No camera notch", "Yes", "No camera notch")])}</section>
-      <section><a class="button" href="/download/">Get it for yours</a></section>'''))
+      <section>{send()}<a class="button on-desk" href="/download/">Get it for yours</a></section>''',
+    jump(*[(g[0].lower().replace(" ", "-"), g[0]) for g in GROUPS], ("systems", "Systems"))))
 
 # ---------------------------------------------------------------- AI
 page("ai/index.html", "AI", 0.75, "Claude Code, Codex, Copilot and more on your island | Tidelet", "See which session of Claude Code, Codex, Antigravity, Copilot or Cursor waits for you, and answer permission requests from a small island.", inner(
@@ -426,7 +446,7 @@ page("ai/index.html", "AI", 0.75, "Claude Code, Codex, Copilot and more on your 
       <section class="split"><h2>Replies stay with you</h2><div><p>When a session is done, its last reply is there to read. Replies and questions go from the tool to the island on your own computer. They stay in memory and are never saved.</p><p>Click a session, and the window it runs in comes to the front.</p></div></section>
       <section class="split"><h2>Awake while they work</h2><div><p>When a computer falls asleep, the AI tools on it stop. <b>Keep awake</b> prevents that while one of them works, and lets the computer sleep again a minute after the last one is done. The screen goes dark as usual, and it minds the battery.</p><p>It is off until you turn it on. Closing the lid still sends a laptop to sleep.</p></div></section>
       <section class="split" id="connect"><h2>It asks before it connects</h2><div><p>Click <b>Connect</b> on the AI card, or run the command below. It shows what it would add to the settings of that tool, does nothing until you agree, and keeps a copy of the file beside it. The others are called <code>codex</code>, <code>antigravity</code>, <code>copilot</code> and <code>cursor</code>.</p>{command("tidelet connect claude")}<p>This takes all of it out again:</p>{command("tidelet disconnect claude")}</div></section>
-      <section><h2>Side by side</h2>{table(["", "Claude Code", "Codex", "Antigravity", "Copilot", "Cursor"], [("Works, or is done", "Yes", "Yes", "Yes", "Yes", "Yes"), ("Permission on the island", "Yes", "Yes", "If you turn it on", "If you turn it on", "Only to deny, if you turn it on"), ("Questions", "On the island", "In its own window", "In its own window", "In its own window", "In its own window"), ("Always allow", "Yes", "No", "Yes", "Yes", "If it says where the command runs"), ("Last reply", "Yes", "Yes", "No", "No", "Yes"), ("Limits", "Yes", "Yes", "No", "No", "No"), ("Without connecting", "The list of sessions", "Its sessions and limits, from its logs", "Nothing", "Nothing", "Nothing")], " five")}<p class="fine">Cursor is called Grok Build since the end of 2026. <a href="{GUIDE}#ai-tools">The guide</a> says more about each of them.</p></section>
+      <section id="side-by-side"><h2>Side by side</h2>{compare("tool", ["", "Claude Code", "Codex", "Antigravity", "Copilot", "Cursor"], [("Works, or is done", "Yes", "Yes", "Yes", "Yes", "Yes"), ("Permission on the island", "Yes", "Yes", "If you turn it on", "If you turn it on", "Only to deny, if you turn it on"), ("Questions", "On the island", "In its own window", "In its own window", "In its own window", "In its own window"), ("Always allow", "Yes", "No", "Yes", "Yes", "If it says where the command runs"), ("Last reply", "Yes", "Yes", "No", "No", "Yes"), ("Limits", "Yes", "Yes", "No", "No", "No"), ("Without connecting", "The list of sessions", "Its sessions and limits, from its logs", "Nothing", "Nothing", "Nothing")], " five")}<p class="fine">Cursor is called Grok Build since the end of 2026. <a href="{GUIDE}#ai-tools">The guide</a> says more about each of them.</p></section>
       <section><h2>Any command, two words more</h2><div class="halves"><pre class="terminal still" tabindex="0" aria-label="A test run, as an example"><b>$ tidelet run npm test</b>
 142 tests, 0 failed
 <i>✓ The island says: npm test passed, 0:04</i></pre><div><p>Put <code>tidelet run</code> before whatever takes a while. Its output and exit code stay as they were, and the island tells you how it ended.</p><p>Or let a script wait for your click. It ends with 0 for yes, 1 for no and 3 for no answer, so it never goes on by itself.</p>{command('tidelet ask "Deploy to production?" &amp;&amp; ./deploy.sh')}<p>{shows("run", "Run the tests")}</p></div></div></section>''',
@@ -434,8 +454,8 @@ page("ai/index.html", "AI", 0.75, "Claude Code, Codex, Copilot and more on your 
 
 # ---------------------------------------------------------------- Themes
 presets = "".join(f'<button type="button" data-wear="{n.lower()}" data-look="{n.lower()}" aria-pressed="false"><span>{n}</span></button>' for n in LOOKS)
-page("themes/index.html", "Themes", 0.5, "Themes, colours and weather | Tidelet", "Eleven looks for Tidelet, and a studio to try your own colours, corners and weather on the island at the top of this page.", inner(
-    "Dress the island", "Try looks of the app on the island above. Your choice is kept while you wander around this site.",
+page("themes/index.html", "Themes", 0.5, "Themes, colours and weather | Tidelet", "Eleven looks for Tidelet, and a studio to try your own colours, corners and weather on the island of this page.", inner(
+    "Dress the island", "Try looks of the app on the island of this page. Your choice is kept while you wander around this site.",
     f'''<section class="studio"><div class="presets" role="group" aria-label="Looks">{presets}</div>
         <form class="dials"><label><span>Body</span><input type="color" name="fill" value="#15161a"></label><label><span>Accent</span><input type="color" name="accent" value="#72dccb"></label>
           <label><span>Corners</span><input type="range" name="corner" min="8" max="42" value="42"><output>42 px</output></label><label><span>Cut the corners</span><input type="checkbox" name="edge"></label>
@@ -455,13 +475,13 @@ lessons = "".join(f'<li><h3><a href="{to}">{name}</a></h3><p>{what}</p></li>' fo
     ("/download/#mac", "macOS warning", "The one switch in System Settings that lets it in."), ("/download/#linux", "Install on Linux", "The deb, the rpm, or the tar.gz without root."),
     ("/themes/", "Make it yours", "Colours, corners and weather, to try right here.")])
 page("guide/index.html", "Guide", 0, "Guide: hands, keys and questions | Tidelet", "How to use Tidelet: point, swipe, drag and keys, what to do when something is off, and answers to common questions.", inner(
-    "Point. Swipe. Put it anywhere.", "You know nearly everything now. For the remainder, read on, and try it out on the island above.",
-    f'''<section><h2>With your hands</h2>{table([], [("Point at it", "Open it. Move away to close it"), ("Swipe or scroll sideways, or click a tab", "Go to another card"), ("Drag it", "Put it somewhere else. It snaps to edges, corners and the middle"),
+    "Point. Swipe. Put it anywhere.", "You know nearly everything now. For the remainder, read on, and try it out on the island of this page.",
+    f'''<section id="hands"><h2>With your hands</h2>{table([], [("Point at it", "Open it. Move away to close it"), ("Swipe or scroll sideways, or click a tab", "Go to another card"), ("Drag it", "Put it somewhere else. It snaps to edges, corners and the middle"),
           ("Hold Alt while you drag", "It stays exactly where you let go"), ("Drag files onto it", "Keep them on the shelf"), ("Click the gear, or right-click", "Settings and the quick menu")], " large")}</section>
-      <section><h2>With the keyboard</h2><ul class="keys-list">{keys(["Ctrl", "Alt", "T"], "Open or close the island, from any app")}{keys(["Ctrl", "Alt", "M"], "Mute or unmute your microphone, in the app")}{keys(["Esc"], "Close it")}</ul><p class="fine">You can try the first and the last right here. Mac keyboards say Control and Option for Ctrl and Alt. In a card, the arrow keys and Tab go around, and Ctrl with left or right goes to the next one. You can pick other keys under Shortcuts.</p></section>
-      <section><h2>Tutorials</h2><ul class="lessons">{lessons}</ul></section>
-      <section class="split"><h2>From scripts</h2><div>{command("tidelet run npm test")}{command('tidelet push "Backup done" --detail "4.2 GB" --tone good')}{command("tidelet push Uploading --id up --progress 40")}{command('tidelet ask "Which one?" --option Blue --option Green')}{command("tidelet timer 10m Pasta")}{command("tidelet quiet 45m")}{command("tidelet shelve report.pdf")}<p><code>tidelet help</code> has the whole list. On a Mac, <a href="{GUIDE}#macos">link it once</a> to use it in a terminal.</p></div></section>
-      <section><h2>Questions</h2><div class="asked">
+      <section id="keyboard"><h2>With the keyboard</h2><ul class="keys-list">{keys(["Ctrl", "Alt", "T"], "Open or close the island, from any app")}{keys(["Ctrl", "Alt", "M"], "Mute or unmute your microphone, in the app")}{keys(["Esc"], "Close it")}</ul><p class="fine"><span class="on-desk">You can try the first and the last right here. </span>Mac keyboards say Control and Option for Ctrl and Alt. In a card, the arrow keys and Tab go around, and Ctrl with left or right goes to the next one. You can pick other keys under Shortcuts.</p></section>
+      <section id="tutorials"><h2>Tutorials</h2><ul class="lessons">{lessons}</ul></section>
+      <section class="split" id="scripts"><h2>From scripts</h2><div>{command("tidelet run npm test")}{command('tidelet push "Backup done" --detail "4.2 GB" --tone good')}{command("tidelet push Uploading --id up --progress 40")}{command('tidelet ask "Which one?" --option Blue --option Green')}{command("tidelet timer 10m Pasta")}{command("tidelet quiet 45m")}{command("tidelet shelve report.pdf")}<p><code>tidelet help</code> has the whole list. On a Mac, <a href="{GUIDE}#macos">link it once</a> to use it in a terminal.</p></div></section>
+      <section id="questions"><h2>Questions</h2><div class="asked">
         <details name="questions"><summary><h3>It is gone. Where is it?</h3></summary><p>Press the shortcut, or open Tidelet once more: the one that runs shows itself. It hides over full screen apps.</p></details>
         <details name="questions"><summary><h3>Why does my system warn me?</h3></summary><p>The programs are not signed by Microsoft or Apple, which costs money every year. The <a href="/download/">download page</a> says what to click.</p></details>
         <details name="questions"><summary><h3>A shortcut does nothing</h3></summary><p>Another app may have it. Shortcuts in the settings says so, and lets you pick other keys. On Linux with Wayland, bind <code>tidelet open</code> to a key in the settings of your desktop.</p></details>
@@ -469,14 +489,15 @@ page("guide/index.html", "Guide", 0, "Guide: hands, keys and questions | Tidelet
         <details name="questions"><summary><h3>A question of an AI tool does not show up</h3></summary><p>Only sessions that start after connecting can be answered from the island. In Codex, also type <code>/hooks</code> once and trust Tidelet.</p></details>
         <details name="questions"><summary><h3>How do I update it?</h3></summary><p>Install the newer version over the old one. Your settings stay. It can tell you once a day when there is one, and never installs anything by itself.</p></details>
       </div></section>
-      <section><div class="row"><a class="button" href="{GUIDE}">Read the whole guide</a><a class="button quiet" href="{REPO}/issues">Report a problem</a></div></section>'''))
+      <section><div class="row"><a class="button" href="{GUIDE}">Read the whole guide</a><a class="button quiet" href="{REPO}/issues">Report a problem</a></div></section>''',
+    jump(("questions", "Questions"), ("hands", "Hands"), ("keyboard", "Keys"), ("scripts", "Scripts"), ("tutorials", "Tutorials"))))
 
 # ---------------------------------------------------------------- Download
 get = lambda file, text, says: f'<a class="button" href="{FILES}{file}" data-download="{says}">{text}</a>'
 facts = lambda rows: "<dl>" + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows) + "</dl>"
 steps = lambda which, rows: f'<ol class="steps" data-for="{which}">' + "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a, b in rows) + "</ol>"
 page("download/index.html", "Download", 1, f"Download Tidelet {VERSION} for Windows, Mac and Linux", "Download Tidelet for Windows 10 and 11, macOS 13 or later and Linux. Free, 2 to 6 MB, with no account, and with everything you should know first.", f'''    <div class="inner">
-      <header class="get"><div class="title"><h1>Download Tidelet</h1><p>A small island that floats on your desktop, on Windows, Mac and Linux. You will find its size, its needs and its quirks on this page.</p></div>
+      <header class="get"><div class="title"><h1>Download Tidelet</h1><p>A small island that floats on your desktop, on Windows, Mac and Linux. You will find its size, its needs and its quirks on this page.</p><div class="on-hand hand-over"><p>It runs on a computer. Send yourself this page, and open it there.</p>{send()}</div></div>
         <div class="file"><fieldset class="pick"><legend class="sr">Your system</legend><label id="windows"><input type="radio" name="os" id="os-windows"><span>Windows</span></label><label id="mac"><input type="radio" name="os" id="os-mac" checked><span>macOS</span></label><label id="linux"><input type="radio" name="os" id="os-linux"><span>Linux</span></label></fieldset>
           <div data-for="windows">{facts([("Version", f"{VERSION}, {DATE}"), ("File", "Tidelet-setup.exe, 2.4 MB"), ("Runs on", "Windows 10 or 11, 64-bit"), ("Rights", "No administrator needed"), ("Price", "Free")])}{get("Tidelet-setup.exe", "Download for Windows", "Next: open the file")}<a class="button quiet" href="{FILES}Tidelet-windows.zip">Zip without an installer</a><p>Windows may say that it protected your PC, because the program is not signed. Click <b>More info</b>, then <b>Run anyway</b>.</p></div>
           <div data-for="mac">{facts([("Version", f"{VERSION}, {DATE}"), ("File", "Tidelet.dmg, 6.1 MB"), ("Runs on", "macOS 13 or later, Apple silicon or Intel"), ("Memory", "19 to 35 MB, and 4 MB for the helper that hears what plays"), ("Price", "Free")])}{get("Tidelet.dmg", "Download for Mac", "Next: drag it onto Applications")}<p>The first time, macOS will refuse, as Apple has not seen this app. Open <b>System Settings</b>, <b>Privacy &amp; Security</b>, and click <b>Open Anyway</b>.</p></div>
@@ -503,7 +524,7 @@ page("download/index.html", "Download", 1, f"Download Tidelet {VERSION} for Wind
 # ---------------------------------------------------------------- Changelog
 page("changelog/index.html", "Changelog", 0.5, "Changelog: what is new in Tidelet", "What changed in each version of Tidelet, newest first, with what is good to know before you install it.", inner(
     "What is new, and when", "Newest first. The files are on GitHub, with their checksums.",
-    f'''<section class="release"><div><h2>{VERSION}</h2><p>{DATE}<br><a href="{REPO}/releases/tag/v{VERSION}">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>All your AI tools, a home in the notch, and a new look.</p>
+    f'''<section class="release" id="v{VERSION}"><div><h2>{VERSION}</h2><p>{DATE}<br><a href="{REPO}/releases/tag/v{VERSION}">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>All your AI tools, a home in the notch, and a new look.</p>
         <ul><li><b>At home in the notch.</b> On a MacBook the island is one with the camera: black, and out of sight until something goes on. Then it says what, on both sides. News and questions unfold below.</li>
         <li><b>A new look.</b> Black glass, with what belongs together on a pane of its own. On a Mac what is behind it shines through, blurred. If you never chose a theme you get it by itself; the one from before is called Ink.</li>
         <li><b>New settings</b>, larger and in the same glass, with a Home page that shows the island as it is right now.</li>
@@ -521,7 +542,7 @@ page("changelog/index.html", "Changelog", 0.5, "Changelog: what is new in Tidele
         <li>The switch that keeps the last reply off the card now holds for Codex too.</li></ul>
         <h3>Install</h3>{table(["System", "Download", "Then"], [("Windows 10 or 11", f'<a href="{FILES}Tidelet-setup.exe"><code>Tidelet-setup.exe</code></a>', "Open it. It needs no administrator."), ("macOS 13 or later", f'<a href="{FILES}Tidelet.dmg"><code>Tidelet.dmg</code></a>', "Open it, drag Tidelet onto Applications, and open it there."), ("Debian, Ubuntu, Mint", f'<a href="{FILES}tidelet-amd64.deb"><code>tidelet-amd64.deb</code></a>', "Install it with apt."), ("Fedora, openSUSE", f'<a href="{FILES}tidelet-x86_64.rpm"><code>tidelet-x86_64.rpm</code></a>', "Install it with dnf."), ("Any other Linux", f'<a href="{FILES}tidelet-linux-x86_64.tar.gz"><code>tidelet-linux-x86_64.tar.gz</code></a>', "Unpack it and run <code>install.sh</code>. It needs no root.")])}
         <h3>Good to know</h3><ul><li>The programs are not signed by Apple or Microsoft, so both warn the first time. The <a href="/download/">download page</a> says what to click.</li><li>macOS was tried on a Mac, Linux on virtual desktops with X11 and Wayland, and Windows under Wine and on GitHub's own Windows machines, but not yet on many real ones.</li></ul></div></section>
-      <section class="release"><div><h2>1.1.0</h2><p>25 December 2026<br><a href="{REPO}/releases/tag/v1.1.0">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>What using it with the real Claude Code, on real computers, taught.</p>
+      <section class="release" id="v1.1.0"><div><h2>1.1.0</h2><p>25 December 2026<br><a href="{REPO}/releases/tag/v1.1.0">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>What using it with the real Claude Code, on real computers, taught.</p>
         <ul><li><b>All your sessions.</b> The AI card lists every open session of Claude Code by its name, also those from before Tidelet started, and without connecting anything. <code>tidelet sessions</code> prints the list.</li>
         <li><b>The right card first.</b> With no music, but an AI tool at work, the island opens on the AI card.</li>
         <li><b>Lighter.</b> A session at work costs less than half as much processor time to show, and following Codex costs none while nothing happens.</li>
@@ -533,7 +554,7 @@ page("changelog/index.html", "Changelog", 0.5, "Changelog: what is new in Tidele
         <li>On Windows, dragging files onto the island shows the right pointer in every app. Only files can be dropped, and it says so while you carry something else.</li>
         <li>On Windows, updating while Tidelet runs, and removing it, no longer leave an old file behind when the computer is slow.</li>
         <li>On Linux, VLC shows up once and not twice, and older versions of Spotify have their covers and can be wound.</li></ul></div></section>
-      <section class="release"><div><h2>1.0.0</h2><p>25 December 2026<br><a href="{REPO}/releases/tag/v1.0.0">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>The first version.</p>
+      <section class="release" id="v1.0.0"><div><h2>1.0.0</h2><p>25 December 2026<br><a href="{REPO}/releases/tag/v1.0.0">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>The first version.</p>
         <ul><li><b>Put it anywhere.</b> Drag it to any edge or corner, or hold Alt and leave it anywhere at all. It remembers its place on each screen, and stands upright on a side edge.</li>
         <li><b>Music</b> from any app or browser, with controls, volume, seeking and, if you want them, lyrics.</li>
         <li><b>AI tools.</b> See what Claude Code and Codex are up to and how much of your limits is used. Answer questions and permission requests from the island.</li>
@@ -542,14 +563,15 @@ page("changelog/index.html", "Changelog", 0.5, "Changelog: what is new in Tidele
         <li><b>At hand.</b> A shelf for files you drag in and out, and what you copied last.</li>
         <li><b>For scripts.</b> <code>tidelet run</code>, <code>tidelet push</code> and <code>tidelet ask</code>.</li>
         <li><b>Your look.</b> Eleven themes, your own colours, corners, size and weather.</li>
-        <li><b>For everyone.</b> Works with screen readers and the keyboard alone, and follows the contrast and reduced motion of your system.</li></ul></div></section>'''))
+        <li><b>For everyone.</b> Works with screen readers and the keyboard alone, and follows the contrast and reduced motion of your system.</li></ul></div></section>''',
+    jump(*[("v" + v, v) for v in (VERSION, "1.1.0", "1.0.0")])))
 
 # ---------------------------------------------------------------- Privacy
 page("privacy/index.html", "Privacy", 0.75, "Privacy: Tidelet", "What the Tidelet app and this website do with your information, which is next to nothing.", inner(
     "It stays with you", "Tidelet has no accounts, no ads and no tracking. The app never sends anything about you to its maker.",
     f'''<section class="split"><h2>The app</h2><div class="prose"><p>What it shows stays on your computer. Copied texts, replies of AI tools, their questions and what they run are kept in memory and never saved. Your settings, to-do list, note, the list of files on the shelf and the commands you always allow are saved in your own user folder, and you can delete them at any time. To name your open sessions of Claude Code, it reads the list that Claude Code keeps on your computer, and you can turn that off. The <a href="{GUIDE}#where-its-files-are">guide says where they are</a>.</p><p>It asks your system whether an app uses the microphone. It never listens itself.</p></div></section>
       <section><h2>When it uses the network</h2>{table(["What", "Asks", "Sends"], [("Lyrics", "lrclib.net", "Title, artist, album and length of the song"), ("Next meeting", "The calendar address you gave", "Nothing else"), ("Pull requests", "GitHub, through your own <code>gh</code> tool", "What that tool sends"), ("Update check", "GitHub, once a day", "The version of Tidelet")])}<p class="fine">Each of these is off until you turn it on. The cover of a song may be loaded from the address that the player gives. As with any connection, those who are asked see your IP address.</p></section>
-      <section class="split"><h2>This website</h2><div class="prose"><p>It sets no cookies, counts no visits and loads nothing from anyone else. The island on the first page runs in your browser and sends nothing. The look you pick for the island at the top is kept in your browser, and nowhere else.</p><p>Cloudflare hosts this site and GitHub the downloads, and both see your IP address, as any host does. See the <a href="https://www.cloudflare.com/privacypolicy/">policy of Cloudflare</a> and that <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">of GitHub</a>.</p></div></section>
+      <section class="split"><h2>This website</h2><div class="prose"><p>It sets no cookies, counts no visits and loads nothing from anyone else. The island on the first page runs in your browser and sends nothing. The look you pick for the island of this site is kept in your browser, and nowhere else.</p><p>Cloudflare hosts this site and GitHub the downloads, and both see your IP address, as any host does. See the <a href="https://www.cloudflare.com/privacypolicy/">policy of Cloudflare</a> and that <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">of GitHub</a>.</p></div></section>
       <section class="split"><h2>Questions</h2><div class="prose"><p>Please <a href="{REPO}/issues">open an issue</a>. It is public, so leave out what is private.</p><p>Last changed on {DATE}.</p></div></section>'''))
 
 page("404.html", "Nothing here", 0.75, "Nothing here: Tidelet", "There is no page at this address, only water. The island is on the first page.", inner(

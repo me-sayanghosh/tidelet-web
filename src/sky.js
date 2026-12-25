@@ -15,15 +15,19 @@ const DAY = [
   moment("88bef0", "ffd9b6", "ffb888", "fff0e2", "fff3d6", [0.5, 0.04], 0.76, 0, 0.74), // sunrise
 ];
 
-export function skyAt(time) {
+/** On a phone the sun of noon keeps to the edge, clear of the words. */
+const NARROW = [0.93, 0.9];
+
+export function skyAt(time, narrow = false) {
   const x = Math.min(1, Math.max(0, time)) * (DAY.length - 1);
   const i = Math.min(DAY.length - 2, Math.floor(x));
   const mix = (a, b) => (Array.isArray(a) ? a.map((v, k) => mix(v, b[k])) : a + (b - a) * (x - i));
   const sky = Object.fromEntries(Object.keys(DAY[0]).map((k) => [k, mix(DAY[i][k], DAY[i + 1][k])]));
+  if (narrow && i < 2) sky.at = mix(i ? NARROW : DAY[0].at, i ? [NARROW[0], DAY[2].at[1]] : NARROW);
   if (i === 2) {
     // The sun goes down before the moon comes up, on the other side.
     const up = Math.max(0, (x - i - 0.6) / 0.4);
-    sky.at = x - i < 0.6 ? [DAY[2].at[0], DAY[2].at[1] - (x - i) * 0.4] : [DAY[3].at[0], -0.27 + (DAY[3].at[1] + 0.27) * up * (2 - up)];
+    sky.at = x - i < 0.6 ? [narrow ? NARROW[0] : DAY[2].at[0], DAY[2].at[1] - (x - i) * 0.4] : [DAY[3].at[0], -0.27 + (DAY[3].at[1] + 0.27) * up * (2 - up)];
   }
   return sky;
 }
@@ -149,7 +153,7 @@ const going = pace((t, gap) => {
   const due = t - painted > (turning ? 13 : 28);
   if (due) {
     painted = t;
-    const sky = skyAt(time);
+    const sky = skyAt(time, pane.wide < 700 && pane.high > pane.wide);
     wear(sky);
     paint?.(sky, calm.matches ? 40 : 40 + t / 1000);
   }

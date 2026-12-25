@@ -2,7 +2,7 @@
 // What happens on the desktop shows on the island, and the other way round.
 import { terminal, tries, windows } from "./desk.js";
 import { load, run, sizeOn, verdict } from "./island.js";
-import { stepAside } from "./isle.js";
+import { low, stepAside } from "./isle.js";
 import { calm, pane, spot } from "./motion.js";
 import { sea } from "./sea.js";
 
@@ -30,7 +30,8 @@ export function real(scroll, signal) {
   // Two islands on one spot is one too many: the menu makes room for the app.
   scroll.on(() => {
     const box = spot(desk);
-    stepAside(box.top < 58 && box.bottom > 240);
+    // On a phone the menu is at the other end of the screen.
+    stepAside(!low() && box.top < 58 && box.bottom > 240);
   });
   signal.addEventListener("abort", () => stepAside(false));
 

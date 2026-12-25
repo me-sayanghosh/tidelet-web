@@ -1,7 +1,7 @@
 // Starts what every page has, once, and what a page has of its own each time it
 // is shown. Going to another page changes its words; the sky and the island stay.
 import { glideTo, halt, startGlide } from "./glide.js";
-import { atPage, howFar, startIsle } from "./isle.js";
+import { atPage, howFar, low, startIsle } from "./isle.js";
 import { calm, follow, pane, rests, spot } from "./motion.js";
 import { marks, startShow } from "./show.js";
 import { letSink, startSky, turnTo } from "./sky.js";
@@ -133,7 +133,7 @@ document.addEventListener("click", (e) => {
     e.preventDefault();
     if (there) history.pushState({ y: scrollY }, "", a.hash);
     // The island hangs over the top, so there is room left for it.
-    return glideTo(there ? there.getBoundingClientRect().top + scrollY - 110 : 0);
+    return glideTo(there ? there.getBoundingClientRect().top + scrollY - (low() ? 28 : 110) : 0);
   }
   e.preventDefault();
   clearTimeout(kept);
