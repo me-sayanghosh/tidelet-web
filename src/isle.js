@@ -59,8 +59,10 @@ function settle() {
   const alone = aside && v === null && room < 700;
   const end = room / 2 - (room < 700 ? 8 : 16);
   s.side.send(aside ? Math.max(0, end - w / 2 - (alone || !beside ? 0 : GAP + ears + pill)) : 0);
-  s.getBig.send(alone ? 0 : 1);
-  parts.get.inert = alone;
+  // The menu has a link of its own to the download.
+  const spare = alone || (v === "menu" && !beside);
+  s.getBig.send(spare ? 0 : 1);
+  parts.get.inert = spare;
   const menu = v !== null && v !== "news" && v !== "menu";
   const drop = flush ? 6 : 0;
   s.getX.send(beside ? w / 2 + GAP + ears : menu ? GAP / 2 : -pill / 2);
@@ -529,13 +531,14 @@ const FAST = 520;
 function hands() {
   const { hull, light } = parts;
   // Where the pointer was when the menu came to it by itself.
-  let sprung = null;
+  let [sprung, here] = [null, { x: 0, y: 0 }];
   const enter = (e) => {
     if (e.pointerType !== "mouse") return;
     over = true;
+    here = { x: e.clientX, y: e.clientY };
     invited = false;
     clearTimeout(timer);
-    if (!view()) timer = setTimeout(() => ((sprung = { x: e.clientX, y: e.clientY, at: performance.now() }), open("menu")), 110);
+    if (!view()) timer = setTimeout(() => ((sprung = { ...here, at: performance.now() }), open("menu")), 110);
   };
   const leave = (e) => {
     if (e.pointerType !== "mouse") return;
@@ -558,6 +561,7 @@ function hands() {
     if (!calm.matches && !e.target.closest("a, .card button")) (s.wide.send(view() ? -8 : -10), s.tall.send(view() ? -5 : -2.5), soon());
   });
   addEventListener("pointermove", (e) => {
+    here = { x: e.clientX, y: e.clientY };
     if (over && e.pointerType === "mouse") {
       const box = parts.shell.getBoundingClientRect();
       light.style.transform = `translate(${e.clientX - box.left}px, ${e.clientY - box.top}px)`;
