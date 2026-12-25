@@ -87,14 +87,14 @@ tray = "".join(f'<button type="button" data-go="{to}" aria-label="{name}" title=
 tasks = "".join(f'<li><button type="button" role="checkbox" aria-checked="{done}"><span class="tick">{icon("check", 13)}</span><span class="task">{text}</span></button></li>' for text, done in [("Water the plants", "true"), ("Send the invoice", "false"), ("Book the ferry", "false")])
 DOWN = icon("down", 20)
 
-ISLE = f'''  <header id="isle" data-look="ink">
+ISLE = f'''  <header id="isle" data-look="glass">
     <a class="bubble get" href="/download/" aria-label="Download Tidelet" title="Download">{DOWN}</a>
     <button class="bubble to-menu" type="button" aria-label="Menu" title="Menu" tabindex="-1">{icon("menu", 20)}</button>
     <div class="hull">
-      <div class="shell" aria-hidden="true"><div class="skin"><span class="ground"></span><span class="weather">{FLIES}</span><i class="rim"></i></div><i class="fillet a"></i><i class="fillet b"></i></div>
+      <div class="shell" aria-hidden="true"><div class="skin"><span class="ground"></span><span class="weather">{FLIES}</span><i class="light"></i><i class="rim"></i></div><i class="fillet a"></i><i class="fillet b"></i></div>
       <div class="inside"><div class="moving">
         <button class="bar" type="button" aria-expanded="false" aria-controls="menu">{icon("tidelet", 20)}<span class="here">Tidelet</span><span class="sr">, open the menu</span><span class="end" aria-hidden="true"><svg class="dial-ring read on" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8.5"/><circle class="full" cx="12" cy="12" r="8.5" pathLength="100"/></svg>{BARS}<span class="left"></span></span></button>
-        <nav class="card" id="menu" data-card="menu" aria-label="Main"><ul>{menu}</ul><div class="tray"><span>Cards to try</span>{tray}</div></nav>
+        <nav class="card" id="menu" data-card="menu" aria-label="Main"><i class="marker"></i><ul>{menu}</ul><div class="tray"><span>Cards to try</span>{tray}</div></nav>
         <section class="card" data-card="music" aria-label="Music">
           <div class="sleeve">{"".join(sleeve(n, "isle-" + n, f' data-sleeve="{n}"') for n in SLEEVES)}</div>
           <div class="song"><b></b><span></span></div>

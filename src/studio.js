@@ -1,6 +1,7 @@
 // The page of looks: the colours, corners and weather of the settings, worn by
 // the island at the top.
 import * as isle from "./isle.js";
+import { spot } from "./motion.js";
 import { player } from "./player.js";
 
 const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -31,12 +32,12 @@ export function studio(scroll, signal) {
   edge.onchange = () => own({ "--corner": edge.checked ? "cut" : "round" });
   weather.onchange = () => isle.dress({ weather: weather.value });
   form.onsubmit = (e) => e.preventDefault();
-  document.querySelector("#anew").onclick = () => isle.dress({ look: "ink", weather: "", flush: false, own: {} });
+  document.querySelector("#anew").onclick = () => isle.dress({ look: isle.PLAIN, weather: "", flush: false, own: {} });
   // A card stays open to show the look, until there are other things to see.
   const four = document.querySelector(".four");
   if (!player.playing) player.play();
   signal.addEventListener("abort", () => player.heard || player.pause());
-  scroll.on(() => isle.scene(four.getBoundingClientRect().bottom > innerHeight * 0.45 ? (innerWidth < 860 ? "focus" : "music") : null));
+  scroll.on(() => isle.scene(spot(four).bottom > innerHeight * 0.45 ? (innerWidth < 860 ? "focus" : "music") : null));
   isle.events.addEventListener("look", read, { signal });
   read();
 }

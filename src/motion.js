@@ -33,25 +33,47 @@ export function words(heading) {
   return spans;
 }
 
+/* Where the parts of the page are is measured once, until one of them grows. */
+const spots = new WeakMap();
+let age = 0;
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => age++).observe(document.body);
+/** Where `part` is in the window now, without asking the page to lay itself out. */
+export function spot(part) {
+  let s = spots.get(part);
+  if (s?.age !== age) {
+    const box = part.getBoundingClientRect();
+    s = { age, top: box.top + scrollY, height: box.height };
+    spots.set(part, s);
+  }
+  const top = s.top - scrollY;
+  return { top, bottom: top + s.height, height: s.height };
+}
+
+/** All that has to know at once where the page has been scrolled to. */
+const followers = new Set();
+export const moved = () => followers.forEach((f) => f());
+
 /** One listener for all that follows the scrolling. Gone when `signal` says so. */
 export function follow(signal) {
   const all = new Set();
-  let asked = 0;
+  let [asked, at] = [0, -1];
   const run = () => {
-    asked = 0;
+    cancelAnimationFrame(asked);
+    [asked, at] = [0, scrollY];
     for (const f of all) f();
   };
   const soon = () => (asked ||= requestAnimationFrame(run));
-  addEventListener("scroll", soon, { passive: true, signal });
+  followers.add(run);
+  addEventListener("scroll", () => scrollY !== at && soon(), { passive: true, signal });
   addEventListener("resize", soon, { signal });
-  signal.addEventListener("abort", () => (cancelAnimationFrame(asked), all.clear()));
+  signal.addEventListener("abort", () => (cancelAnimationFrame(asked), followers.delete(run), all.clear()));
   const on = (f) => (all.add(f), f(), () => all.delete(f));
   return {
     on,
     /** Once, when the top of `part` is above `line` of the window. */
     reach(part, line, then) {
       const off = on(() => {
-        if (part.getBoundingClientRect().top > innerHeight * line) return;
+        if (spot(part).top > innerHeight * line) return;
         queueMicrotask(() => off());
         then();
       });
@@ -60,7 +82,7 @@ export function follow(signal) {
     inside(part, line, then) {
       let was = false;
       on(() => {
-        const [box, y] = [part.getBoundingClientRect(), innerHeight * line];
+        const [box, y] = [spot(part), innerHeight * line];
         const is = box.top <= y && box.bottom > y;
         if (is !== was) then((was = is));
       });

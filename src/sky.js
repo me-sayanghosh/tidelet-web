@@ -98,7 +98,7 @@ const NAMES = ["room", "at", "look", "high", "middle", "low", "cloud", "light", 
 const root = document.documentElement;
 const SHARP = innerWidth < 700 ? 0.6 : 0.5;
 let [aim, time, asked, last, painted] = [0, 0, 0, 0, 0];
-let [dense, late, resting, sink, plain] = [SHARP, 0, false, 0, ""];
+let [dense, late, resting, sink, plain, dressed] = [SHARP, 0, false, 0, "", 0];
 let paint = null;
 const eye = { x: 0, y: 0, tx: 0, ty: 0 };
 
@@ -125,12 +125,15 @@ async function painter(canvas) {
 
 function wear(sky) {
   const ink = inkOn(sky.middle);
-  if (root.dataset.ink !== ink) root.dataset.ink = ink;
+  const turned = root.dataset.ink !== ink;
+  if (turned) root.dataset.ink = ink;
+  // Under the drawing nobody sees these, so they follow in steps, not in every picture.
+  if (!turned && plain && paint && Math.abs(time - dressed) < 0.03 && time !== aim) return;
   const top = css(sky.high);
   if (top === plain) return;
-  plain = top;
+  [plain, dressed] = [top, time];
   root.style.background = css(sky.middle);
-  document.querySelector("#sky").style.background = `linear-gradient(${top}, ${css(sky.middle)} 55%, ${css(sky.low)})`;
+  if (!paint) document.querySelector("#sky").style.background = `linear-gradient(${top}, ${css(sky.middle)} 55%, ${css(sky.low)})`;
   document.querySelector("meta[name=theme-color]")?.setAttribute("content", top);
 }
 
@@ -142,8 +145,9 @@ function tick(t) {
   time = turning && !calm.matches ? time + (aim - time) * (1 - Math.exp(-7 * by)) : aim;
   eye.x += (eye.tx - eye.x) * Math.min(1, 3 * by);
   eye.y += (eye.ty - eye.y) * Math.min(1, 3 * by);
-  // Clouds are slow, so thirty pictures a second are plenty for them.
-  if (turning || t - painted > 30) {
+  // Clouds are slow, so thirty pictures a second are plenty for them, and sixty
+  // while the hour turns, however fast the screen is.
+  if (t - painted > (turning ? 13 : 30)) {
     if (painted && t - painted < 400) late = t - painted > 60 ? late + 1 : Math.max(0, late - 1);
     if (late > 12) {
       late = 0;
@@ -186,8 +190,9 @@ export function startSky(first) {
   else addEventListener("load", idle, { once: true });
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
-    paint = null;
+    [paint, plain] = [null, ""];
     canvas.classList.remove("on");
+    soon();
   });
   canvas.addEventListener("webglcontextrestored", begin);
   addEventListener("scroll", () => sinks && letSink(true), { passive: true });

@@ -2,7 +2,7 @@
 // for every scene, and what moves on each stage.
 import * as isle from "./isle.js";
 import { player } from "./player.js";
-import { bring, calm, glide, over, settle, words } from "./motion.js";
+import { bring, calm, glide, over, settle, spot, words } from "./motion.js";
 import { rubber } from "./spring.js";
 import { stars } from "./stars.js";
 
@@ -148,7 +148,7 @@ function string(svg, signal) {
 function entrances(scroll) {
   for (const heading of document.querySelectorAll(".stage h2, .last h2, .real h2, .four h2")) {
     const section = heading.closest("section");
-    if (section.getBoundingClientRect().top < innerHeight * -0.5) continue;
+    if (spot(section).top < innerHeight * -0.5) continue;
     const spans = words(heading);
     const low = "translateY(130%) rotate(4deg)";
     for (const s of spans) s.style.transform = low;
@@ -158,7 +158,7 @@ function entrances(scroll) {
     });
   }
   const from = (parts, section, start, how) => {
-    if (section.getBoundingClientRect().top < innerHeight * -0.5) return;
+    if (spot(section).top < innerHeight * -0.5) return;
     for (const p of parts) p.style.opacity = 0;
     scroll.reach(section, 0.4, () => {
       for (const p of parts) p.style.opacity = "";
@@ -170,9 +170,10 @@ function entrances(scroll) {
   from(document.querySelectorAll(".swatches button"), $("#look"), up, { long: 0.7, apart: 0.04, ease: over(1.5) });
   from([$("#term")], $("#ai"), { transform: "translateY(70px)", opacity: 0 }, { long: 0.8, ease: glide });
   const [hero, name] = [$(".hero"), $(".hero .name")];
+  let was = -1;
   scroll.on(() => {
-    const p = Math.min(1, Math.max(0, scrollY / hero.offsetHeight));
-    name.style.transform = p ? `translateY(${-26 * p}%)` : "";
+    const p = Math.min(1, Math.max(0, scrollY / spot(hero).height));
+    if (p !== was) name.style.transform = (was = p) ? `translateY(${-26 * p}%)` : "";
   });
 }
 
@@ -195,7 +196,7 @@ export function startStory(scroll, signal) {
         isle.scene(card);
         if (card === "music" && !player.playing) player.play();
         if (part.id === "ai") begin();
-        if (part.id === "look") isle.lend("pane");
+        if (part.id === "look") isle.lend("dusk");
         if (part.id === "pull") setTimeout(() => isle.nudge(1), 700);
       } else {
         // The next scene may have come first.
@@ -206,7 +207,7 @@ export function startStory(scroll, signal) {
     });
   }
   scroll.on(() => {
-    const box = $(".night").getBoundingClientRect();
+    const box = spot($(".night"));
     sky((innerHeight - box.top) / (innerHeight + box.height));
   });
   if (!calm.matches) document.fonts.ready.then(() => signal.aborted || entrances(scroll));

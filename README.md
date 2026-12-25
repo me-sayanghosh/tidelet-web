@@ -22,7 +22,9 @@ Pushing to GitHub does not publish anything.
 | `src/main.js` | the start, and going to another page without a new load |
 | `src/brush.js` | a program for the graphics card, for the sky and the sea |
 | `src/sky.js` | the sky, whose hour follows the scrolling |
-| `src/isle.js` | the island at the top: springs, dragging, cards |
+| `src/isle.js` | the island at the top: springs, dragging, cards, and the glass it is made of until somebody picks a look |
+| `src/lens.js` | the bending at the rim of that glass, where the browser can do it |
+| `src/glide.js` | smooth scrolling with a wheel and with keys |
 | `src/story.js` | what moves on the first page as it is scrolled |
 | `src/stars.js` | the constellation |
 | `src/show.js` | the buttons that play something on the island |
