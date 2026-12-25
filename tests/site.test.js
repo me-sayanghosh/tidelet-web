@@ -167,3 +167,22 @@ test("the island starts, and every button of the page does something with it", a
   }
   assert.ok(look(it, 1).shown, "the settings are open");
 });
+
+test("the styles and the script agree on what a phone is, and no page style touches the island by accident", () => {
+  const [isle, phone] = [read("src/isle.js"), read("phone.css")];
+  for (const size of ["(max-width: 700px) and (orientation: portrait)", "(max-height: 500px) and (orientation: landscape)"]) assert.ok(isle.includes(size) && phone.includes(size), size);
+  const pages = read("styles.css");
+  for (const [, name] of isle.matchAll(/root\.classList\.toggle\("([\w-]+)"/g)) assert.ok(!new RegExp(`\\.${name}\\b`).test(pages), `styles.css has a .${name} of its own`);
+});
+
+test("what a phone needs is on the pages: a way to send it on, and a column for each choice", () => {
+  for (const page of ["index.html", "features/index.html", "download/index.html"]) assert.match(read(page), /<button class="button on-hand"[^>]* data-send/, page);
+  for (const page of PAGES) {
+    const html = read(page);
+    assert.match(html, /<link rel="stylesheet" href="\/phone\.css/, `${page} has no phone.css`);
+    for (const [, table] of html.matchAll(/<div class="compare">(.*?)<\/table>/gs)) {
+      const picks = table.match(/type="radio"/g).length;
+      for (const [row] of table.split("<tbody>")[1].matchAll(/<tr>.*?<\/tr>/gs)) assert.equal(row.match(/<td/g).length, picks, page);
+    }
+  }
+});

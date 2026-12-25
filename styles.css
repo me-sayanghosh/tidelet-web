@@ -461,7 +461,7 @@ kbd { display: grid; place-items: center; min-width: clamp(58px, 7vw, 112px); he
 .lean .opened { filter: none; }
 
 @media (max-width: 1100px) and (min-width: 861px) { .swatches button { font-size: 12.5px; } }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) and (orientation: landscape) {
   .start, .news, .split, .steps, .notes, .studio, .halves, .camera, .release, .group, .real > header, .inner > header.get { grid-template-columns: minmax(0, 1fr); }
   .stage { top: min(0px, 100svh - var(--high, 0px)); grid-template: minmax(min-content, 1fr) auto auto / minmax(0, 1fr); gap: 18px; height: auto; min-height: 100svh; padding-top: 350px; padding-bottom: 28px; }
   .stage h2 { grid-area: 2 / 1; }
