@@ -29,3 +29,25 @@ The first load is small already (144 KB). The app itself (1.1 MB packed) comes o
 6. **Packing when publishing.** `npm run deploy` joins and shrinks scripts and styles and gives them lasting names, so a second visit loads nothing again. Working on the site stays without a build.
 
 After every step: `npm test`, and the same measurement again.
+
+## What came of it
+
+The site as it was and as it is published now, measured side by side in the same way.
+
+| | Phone before | Phone now | Desktop before | Desktop now |
+|---|---|---|---|---|
+| Processor at rest | 11.7 % | 1.1 % | 6.3 % | 0.7 % |
+| Processor while scrolling | 53.8 % | 39.8 % | 34.8 % | 28 % |
+| Of that, styling | 18.1 % | 8.2 % | 11.4 % | 5.5 % |
+| Processor at the small desktop | 20.5 % | 9.7 % | 43.6 % | 38.6 % |
+| Dots drawn there each second | 17.4 million | 15.8 million | 55.1 million | 19.3 million |
+| Requests at first | 27 | 10 | 27 | 12 |
+| Loaded at first | 144 KB | 125 KB | 144 KB | 125 KB |
+
+Numbers of the processor differ by a few points from run to run. The first picture comes as fast as before,
+in about 0.8 s. One frame of 100 to 170 ms is left, when the app starts, on a processor slowed down this much.
+
+Tried in Chrome at 320, 390, 820 and 1440 pixels, and in WebKit, the engine of Safari, at 390 and 1280.
+
+Still open: `island.wasm` is 1.1 MB packed. `scripts/web.sh` in the repository of the app makes it smaller
+where `wasm-opt` is installed (`brew install binaryen`), which it was not for the file that is here.

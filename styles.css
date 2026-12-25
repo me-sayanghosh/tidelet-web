@@ -494,6 +494,7 @@ kbd { display: grid; place-items: center; min-width: clamp(58px, 7vw, 112px); he
   .steps li::before { font-size: 80px; }
   .presets button { height: 78px; padding: 12px 18px; }
   .dials label { grid-template-columns: 7.6em minmax(0, 1fr) 3.6em; gap: 10px; font-size: 16px; }
+  .dials select { grid-column: 2 / 4; min-width: 0; max-width: 100%; }
   .sheet-table thead { position: absolute; clip-path: inset(50%); }
   .sheet-table, .sheet-table :is(tbody, tr, th, td) { display: block; width: auto; }
   .sheet-table tbody tr { padding: 16px 0; }

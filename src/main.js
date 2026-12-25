@@ -107,7 +107,9 @@ async function go(url, { back = false, y = 0 } = {}) {
     const { classList } = document.documentElement;
     classList.add("turning");
     const turn = document.startViewTransition(swap);
-    turn.finished.finally(() => mine === going && classList.remove("turning"));
+    // A window that changes its size meanwhile ends the turning early. The page is there all the same.
+    turn.ready.catch(() => {});
+    turn.finished.catch(() => {}).finally(() => mine === going && classList.remove("turning"));
     await turn.updateCallbackDone;
   } else swap();
   // Those who cannot see it change are told, and Tab goes on from its top.
