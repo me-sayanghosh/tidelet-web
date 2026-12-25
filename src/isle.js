@@ -47,7 +47,7 @@ function size(v) {
   if (v === null) return [aside ? pillHeight() : low() ? 212 : 204, pillHeight()];
   const it = card(v);
   if (v === "news") return [Math.min(Number(it.dataset.wide), broad()), it.offsetHeight];
-  const bar = low() ? pillHeight() : 0;
+  const bar = low() ? pillHeight() + 6 : 0;
   return [broad(), (v === "ai" ? $(".page.on", it) : it).offsetHeight + bar];
 }
 
@@ -90,7 +90,7 @@ function settle() {
   bar.inert = v !== null && !stays;
   parts.shut.classList.toggle("on", stays);
   parts.shut.inert = !stays;
-  root.classList.toggle("asked", on.visitor !== null);
+  root.classList.toggle("called", on.visitor !== null);
 
   if (v !== shown) {
     const before = shown;

@@ -346,7 +346,7 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
           <div role="group" aria-labelledby="dock-a"><h3 id="dock-a">Make something happen</h3><div class="tools">{makes}</div></div>
           <div role="group" aria-labelledby="dock-b"><h3 id="dock-b">Open a card</h3><div class="tools">{opens}</div></div>
           <div role="group" aria-labelledby="dock-c"><h3 id="dock-c">Send it somewhere</h3><div class="map">{places}<i class="pin" aria-hidden="true"></i></div></div>
-          <div role="group" aria-labelledby="dock-d"><h3 id="dock-d">Make it yours</h3><div class="tools">{key("cards", "Settings", 'data-play="4" data-says="The settings of the island open."')}</div></div>
+          <div class="wide" role="group" aria-labelledby="dock-d"><h3 id="dock-d">Make it yours</h3><div class="tools">{key("cards", "Settings", 'data-play="4" data-says="The settings of the island open."')}</div></div>
         </div>
       </div>
     </section>
@@ -355,7 +355,7 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
       <h2>Thirty lights in a very big sky.</h2>
       <div class="tell">
         <p>This sky is the memory of an 8 GB computer, with a star for every megabyte. Tidelet on a Mac takes 19 to 35 of them, the bright ones. On Linux it is 6 to 15, so half go dark again.</p>
-        <p>There is no browser hidden in it, only Rust. While nothing happens it takes 0.0 % of the processor, and the download is 2 to 6 MB.</p>
+        <p>There is no browser hidden in it, only Rust. While nothing happens it takes 0.0 % of the processor, and the download is 2 to 6 MB.</p>
         <p>It has no account and no tracking. <a href="/privacy/">Read what goes online</a>, and when.</p>
       </div>
     </div></section>
@@ -399,7 +399,7 @@ GROUPS = [
         ("move", "Anywhere", "Any edge, any corner, the middle, or with Alt exactly where you let go. It remembers a place for each screen.", ""),
         ("eye", "Out of sight", "It can hide over full screen apps, or always until you call it. News still shows.", ""),
         ("screen", "Out of screenshots", "Leave the island out when you share your screen, on Windows and macOS.", ""),
-        ("keys", "By keyboard and by ear", "Every part works from the keyboard and with VoiceOver, Narrator, NVDA and Orca. Everything can be up to 160 % as large.", "")]),
+        ("keys", "By keyboard and by ear", "Every part works from the keyboard and with VoiceOver, Narrator, NVDA and Orca. Everything can be up to 160 % as large.", "")]),
 ]
 
 
