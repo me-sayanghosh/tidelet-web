@@ -1,7 +1,8 @@
 # Tidelet website
 
 The page for [Tidelet](https://github.com/me-sayanghosh/tidelet-releases), at https://tidelet.pages.dev.
-Plain HTML, CSS and JavaScript, with nothing to install. The island on it is the app itself, compiled for the web.
+Plain HTML, CSS and JavaScript, with nothing to install. The island at the top is drawn by the page, and is its menu.
+The one further down is the app itself, compiled for the web.
 
 ```sh
 npm start       # http://127.0.0.1:4173
@@ -15,15 +16,24 @@ Pushing to GitHub does not publish anything.
 
 | | |
 |---|---|
-| `tools/pages.py` | all words and the frame of `index.html`, `privacy/` and `404.html` |
-| `styles.css` | a sea chart, by day and by night |
-| `src/water.js` | the shallow water that follows the island |
-| `src/island.js` | the window system of the island: pointer, keys, and its two windows |
-| `src/main.js` | the buttons, and where the island starts |
+| `tools/pages.py` | all words, icons and the frame of every page |
+| `styles.css` | the pages |
+| `island.css` | the island at the top: its cards, looks and weather |
+| `src/main.js` | the start, and going to another page without a new load |
+| `src/sky.js` | the sky, whose hour follows the scrolling |
+| `src/isle.js` | the island at the top: springs, dragging, cards |
+| `src/story.js` | what moves on the first page as it is scrolled |
+| `src/stars.js` | the constellation |
+| `src/show.js` | the buttons that play something on the island |
+| `src/player.js` | the example songs, made as they play |
+| `src/studio.js` | the colours and corners on the page of themes |
+| `src/spring.js`, `src/motion.js` | what the others move things with |
+| `src/early.js` | what has to be known before the page is drawn |
+| `src/real.js`, `src/island.js`, `src/water.js` | the real app: its buttons, its windows, and the water around it |
 | `assets/island.wasm` | the app. Written by `scripts/web.sh` in its own repository |
-| `assets/commissioner.woff2` | the typeface, under the SIL Open Font License |
+| `assets/inter.woff2` | the typeface, under the SIL Open Font License |
 
 The download links always lead to the newest release, so a new version needs no change here, other than
-`softwareVersion` in `tools/pages.py`.
+`VERSION` and `DATE` in `tools/pages.py`.
 
 The security policy of the pages blocks inline styles and scripts. Set styles from script or in `styles.css`.

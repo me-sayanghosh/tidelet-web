@@ -44,11 +44,12 @@ function smooth(on, points) {
   on.closePath();
 }
 
-export function water(canvas) {
+/** Draws it on `canvas`, in the colours that are set there. */
+export function water(canvas, signal) {
   const on = canvas.getContext("2d");
   let [box, last, colours] = [null, "", null];
   const read = () => {
-    const css = getComputedStyle(document.documentElement);
+    const css = getComputedStyle(canvas);
     colours = Object.fromEntries([...NEAR.map((n) => n[2]), "--contour"].map((n) => [n, css.getPropertyValue(n).trim()]));
   };
   const draw = () => {
@@ -72,8 +73,9 @@ export function water(canvas) {
       on.stroke();
     }
   };
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => ((colours = null), draw()));
-  new ResizeObserver(draw).observe(canvas);
+  const sized = new ResizeObserver(draw);
+  sized.observe(canvas);
+  signal?.addEventListener("abort", () => sized.disconnect());
   return (next) => {
     const is = [next.x, next.y, next.w, next.h].map((n) => n.toFixed(1)).join();
     if (is === last) return;

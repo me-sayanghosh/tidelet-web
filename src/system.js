@@ -9,10 +9,3 @@ export function systemOf({ userAgent = "", platform = "", touch = 0 } = {}) {
   if (/linux|x11/i.test(platform || userAgent)) return "linux";
   return "";
 }
-
-const FILES = "https://github.com/me-sayanghosh/tidelet-releases/releases/latest/download/";
-export const DOWNLOADS = {
-  windows: ["Download for Windows", FILES + "Tidelet-setup.exe"],
-  mac: ["Download for macOS", FILES + "Tidelet.dmg"],
-  linux: ["Get it for Linux", "#linux"],
-};

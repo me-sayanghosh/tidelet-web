@@ -26,9 +26,9 @@ export async function load(from) {
 /**
  * Puts the island on `stage`. `frame` holds the settings window: an element
  * with a canvas, a bar to move it by and a button to close it. `moved` is told
- * where the island is each time that changes.
+ * where the island is each time that changes. It rests for good at `signal`.
  */
-export function run(it, stage, frame, moved = () => {}) {
+export function run(it, stage, frame, moved = () => {}, signal = undefined) {
   const canvas = stage.querySelector("[data-island]");
   const grip = stage.querySelector("[data-grip]");
   const page = frame.querySelector("canvas");
@@ -192,10 +192,14 @@ export function run(it, stage, frame, moved = () => {}) {
     if (e.target === grip || !look(it, ISLAND).open || e.target.closest("[data-play]")) return;
     it.blurred();
     soon();
-  });
-  document.addEventListener("visibilitychange", () => wake(!document.hidden));
-  new IntersectionObserver(([seen]) => wake(seen.isIntersecting && !document.hidden)).observe(stage);
-  new ResizeObserver(() => (it.resize(...room()), soon())).observe(stage);
+  }, { signal });
+  let seen = true;
+  document.addEventListener("visibilitychange", () => wake(seen && !document.hidden), { signal });
+  const sight = new IntersectionObserver((all) => wake((seen = all.at(-1).isIntersecting) && !document.hidden));
+  sight.observe(stage);
+  const sized = new ResizeObserver(() => (it.resize(...room()), soon()));
+  sized.observe(stage);
+  signal?.addEventListener("abort", () => (wake(false), sight.disconnect(), sized.disconnect()));
   soon();
 
   return {
