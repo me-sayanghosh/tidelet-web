@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { look, sizeOn } from "../src/island.js";
+import { look, sizeOn, verdict } from "../src/island.js";
 import { systemOf } from "../src/system.js";
 import { Spring, rubber } from "../src/spring.js";
 import { shore } from "../src/water.js";
@@ -104,6 +104,29 @@ async function afloat(wide = 1200, size = 1) {
   run(1);
   return { it, run, click };
 }
+
+test("the desktop can tell what was answered on the island, in every look", async () => {
+  for (const [wide, size, looks] of [[1200, 1, [20, 24, 29]], [280, 0.66, [21, 24]], [335, 0.8, Array.from({ length: 11 }, (_, i) => 20 + i)]]) {
+    for (const worn of looks) {
+      // Allow, Deny, and "Ask in the terminal".
+      for (const [x, says] of [[0.88, true], [0.62, false], [0.15, null]]) {
+        const { it, run, click } = await afloat(wide, size);
+        it.play(worn);
+        it.play(1);
+        run(1);
+        click(0.5, 0.5);
+        run(1);
+        // src/real.js knows the question by this height.
+        assert.ok(Math.abs(look(it, 0).solid.h / size - 164) < 2, String(look(it, 0).solid.h));
+        click(x, 0.8);
+        run(0.5);
+        const s = look(it, 0);
+        assert.ok(s.solid.h / size > 195);
+        assert.equal(verdict(it, s, size), says, `look ${worn} at ${x}, ${wide} wide`);
+      }
+    }
+  }
+});
 
 test("an open card fits on a phone", async () => {
   for (const clientWidth of [280, 335, 390, 560]) {

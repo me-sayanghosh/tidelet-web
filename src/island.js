@@ -15,6 +15,35 @@ export const look = (it, win) => {
   return { shown: !!shown, turn, x, y, w, h, across, down, data, solid: { x: sx, y: sy, w: sw, h: sh }, open: !!open };
 };
 
+/**
+ * What the notice at the foot of the open card says, by the colour of its sign:
+ * true for a green one, false for a red one, null for neither.
+ */
+export function verdict(it, s, scale = 1) {
+  // A card this low has no room for a notice.
+  if (s.solid.h / scale < 215) return null;
+  const pixels = new Uint8ClampedArray(it.memory.buffer, s.data, s.across * s.down * 4);
+  const by = s.across / s.w;
+  /** How much greener than red it is there. */
+  const green = (x, y) => {
+    const at = (Math.round(y * by) * s.across + Math.round(x * by)) * 4;
+    return pixels[at + 1] - pixels[at];
+  };
+  // Some looks are pink all over, so it is held against the card beside it.
+  const card = green(s.solid.x + s.solid.w * 0.8, s.solid.y + s.solid.h - 29 * scale);
+  let [good, bad] = [0, 0];
+  for (let y = s.solid.y + s.solid.h - 48 * scale; y < s.solid.y + s.solid.h - 10 * scale; y++) {
+    for (let x = s.solid.x + 10 * scale; x < s.solid.x + 48 * scale; x++) {
+      const more = green(x, y) - card;
+      if (more > 20) good++;
+      if (more < -30) bad++;
+    }
+  }
+  // Only the red sign has anything redder than its card, in every look.
+  if (bad > 4) return false;
+  return good > 4 ? true : null;
+}
+
 export async function load(from) {
   const answer = fetch(from);
   try {
