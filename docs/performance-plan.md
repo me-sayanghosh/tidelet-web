@@ -9,6 +9,7 @@ Chrome, first page, processor slowed down 6 times as a phone (390 by 844) and 4 
 | What | Finding | Cause |
 |---|---|---|
 | Scrolling | 1.7 s of an 11 s scroll went into one function | `howFar` in `src/isle.js` asks for the height of the page at every scroll event, so the browser lays it out again each time |
+| Colours | more than half of all styling was for one fade | the island faded colours that all of its 370 elements inherit, so all were styled anew in every picture |
 | At rest | the page is never idle | 17 endless CSS animations run where nobody sees them, and the sky asks for 60 frames a second to draw 30 |
 | Graphics card | up to 56 million pixels a second at the small desktop | the sea is drawn at 1.25 times the density, over the sky that is drawn as well |
 | Glass | stalls of 40 to 60 ms when a card opens | the lens of `src/lens.js` is worked out pixel by pixel, and blurs lie over pictures that always change |
@@ -20,7 +21,7 @@ The first load is small already (144 KB). The app itself (1.1 MB packed) comes o
 
 ## Steps, one commit each
 
-1. **Scrolling without layouts.** Measure the height of the page once, until it changes. The ring follows with everything else, in one frame.
+1. **Scrolling without layouts.** Measure the height of the page once, until it changes. The ring follows with everything else, in one frame. Only the surfaces of the island fade, not everything on it.
 2. **Nothing moves unseen.** Animations rest in closed cards and outside the window.
 3. **A cheaper sky, sea and stars.** Timers instead of empty frames, fewer pictures at rest, a ceiling on pixels, and density that gives way when frames come late. Stars let go of their memory.
 4. **A light mode.** Touch screens, weak computers and those who save data get no bending lens and no blur over moving pictures. A device that turns out to be slow is moved there while the page runs.

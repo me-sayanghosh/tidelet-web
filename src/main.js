@@ -1,8 +1,8 @@
 // Starts what every page has, once, and what a page has of its own each time it
 // is shown. Going to another page changes its words; the sky and the island stay.
 import { glideTo, halt, startGlide } from "./glide.js";
-import { atPage, startIsle } from "./isle.js";
-import { calm, follow, spot } from "./motion.js";
+import { atPage, howFar, startIsle } from "./isle.js";
+import { calm, follow, pane, spot } from "./motion.js";
 import { real } from "./real.js";
 import { marks, startShow } from "./show.js";
 import { letSink, startSky, turnTo } from "./sky.js";
@@ -20,7 +20,7 @@ function hours(scroll) {
   scroll.on(() => {
     let time = Number(parts[0].dataset.time);
     for (const part of parts.slice(1)) {
-      const x = Math.min(1, Math.max(0, 1.5 - (2 * spot(part).top) / innerHeight));
+      const x = Math.min(1, Math.max(0, 1.5 - (2 * spot(part).top) / pane.high));
       time += (Number(part.dataset.time) - time) * x * x * (3 - 2 * x);
     }
     turnTo(time);
@@ -34,6 +34,7 @@ function begin(first) {
   const scroll = follow(signal);
   const home = !!$(".hero");
   atPage();
+  scroll.on(howFar);
   letSink(!home);
   if (home) hours(scroll);
   else turnTo(Number(document.body.dataset.time), first);

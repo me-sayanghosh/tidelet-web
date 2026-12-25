@@ -1,7 +1,7 @@
 // The sky behind it all. Five moments of a day, and every one in between, are
 // drawn on the graphics card at half size, and as a plain gradient without one.
 import { brush } from "./brush.js";
-import { calm } from "./motion.js";
+import { calm, pane } from "./motion.js";
 
 const rgb = (hex) => [16, 8, 0].map((by) => ((parseInt(hex, 16) >> by) & 255) / 255);
 const moment = (high, middle, low, cloud, light, at, clouds, stars, halo) => ({
@@ -107,7 +107,7 @@ async function painter(canvas) {
   if (!it) return null;
   const { gl, to } = it;
   return (sky, now) => {
-    const [w, h] = [Math.ceil(innerWidth * dense), Math.ceil(innerHeight * dense)];
+    const [w, h] = [Math.ceil(pane.wide * dense), Math.ceil(pane.high * dense)];
     if (canvas.width !== w || canvas.height !== h) {
       [canvas.width, canvas.height] = [w, h];
       gl.viewport(0, 0, w, h);
@@ -174,7 +174,7 @@ export function turnTo(next, now = false) {
 
 /** On long pages the moon goes along with the scrolling. On the first it does not. */
 let sinks = false;
-export const letSink = (on) => ((sinks = on), (sink = on ? scrollY / innerHeight : 0), soon());
+export const letSink = (on) => ((sinks = on), (sink = on ? pane.at / pane.high : 0), soon());
 
 export function startSky(first) {
   turnTo(first, true);
@@ -199,6 +199,6 @@ export function startSky(first) {
   for (const [on, what] of [[window, "resize"], [document, "visibilitychange"]]) on.addEventListener(what, () => ((painted = 0), soon()));
   calm.addEventListener("change", soon);
   if (matchMedia("(hover: hover)").matches) {
-    addEventListener("pointermove", (e) => ([eye.tx, eye.ty] = [e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight]), { passive: true });
+    addEventListener("pointermove", (e) => ([eye.tx, eye.ty] = [e.clientX / pane.wide - 0.5, 0.5 - e.clientY / pane.high]), { passive: true });
   }
 }

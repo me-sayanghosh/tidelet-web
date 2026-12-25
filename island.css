@@ -127,7 +127,11 @@
 #isle :focus-visible { outline: 2px solid var(--words); outline-offset: -3px; }
 .js #isle:not(.ready) { visibility: hidden; }
 #isle[data-look="glass"] { --sheet: #fff; }
-#isle.ready[data-look="glass"] { transition: --top 0.4s, --bottom 0.4s, --on 0.4s; }
+/* Everything on the island inherits these, so only what shows a colour fades, or all of
+   it would be styled anew in every picture. The words turn once, halfway. */
+#isle.ready[data-look="glass"] { transition: --on 0s 0.2s; }
+#isle.ready[data-look="glass"] :is(.skin, .fillet) { transition: --top 0.4s, --bottom 0.4s; }
+#isle.ready[data-look="glass"] .bubble::before { transition: --top 0.4s, --bottom 0.4s, transform 0.45s var(--pop); }
 [data-ink="light"] #isle[data-look="glass"], #isle[data-look="pane"] { --sheet: #1a2036; }
 /* On a pale body, signs that glow by night would be too faint. */
 :root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --flake: 70 126 204; --dim: rgb(var(--on) / 0.76); --small: rgb(var(--on) / 0.76); --good: #055e30; --wait: #7d3e00; --bad: #a01c26; }

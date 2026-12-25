@@ -2,7 +2,7 @@
 // for every scene, and what moves on each stage.
 import * as isle from "./isle.js";
 import { player } from "./player.js";
-import { bring, calm, glide, over, settle, spot, words } from "./motion.js";
+import { bring, calm, glide, over, pane, settle, spot, words } from "./motion.js";
 import { rubber } from "./spring.js";
 import { stars } from "./stars.js";
 
@@ -124,7 +124,10 @@ function string(svg, signal) {
   }, { signal });
   svg.addEventListener("pointermove", (e) => {
     if (held) by = rubber(e.clientY - from, 190);
-    else if (e.pointerType === "mouse" && !by && !calm.matches && Math.abs(e.clientY - box.top - box.height / 2) < 10) {
+    else if (e.pointerType === "mouse" && !by && !calm.matches) {
+      // The page may have been scrolled since it was last measured.
+      box = svg.getBoundingClientRect();
+      if (Math.abs(e.clientY - box.top - box.height / 2) >= 10) return;
       spot(e);
       [speed, by] = [Math.sign(e.movementY || 1) * 260, 0.2];
     } else return;
@@ -140,7 +143,6 @@ function string(svg, signal) {
   isle.events.addEventListener("step", () => pluck(900), { signal });
   isle.events.addEventListener("pull", () => pluck(300), { signal });
   addEventListener("resize", measure, { signal });
-  addEventListener("scroll", () => (box = svg.getBoundingClientRect()), { signal, passive: true });
   measure();
 }
 
@@ -148,7 +150,7 @@ function string(svg, signal) {
 function entrances(scroll) {
   for (const heading of document.querySelectorAll(".stage h2, .last h2, .real h2, .four h2")) {
     const section = heading.closest("section");
-    if (spot(section).top < innerHeight * -0.5) continue;
+    if (spot(section).top < pane.high * -0.5) continue;
     const spans = words(heading);
     const low = "translateY(130%) rotate(4deg)";
     for (const s of spans) s.style.transform = low;
@@ -158,7 +160,7 @@ function entrances(scroll) {
     });
   }
   const from = (parts, section, start, how) => {
-    if (spot(section).top < innerHeight * -0.5) return;
+    if (spot(section).top < pane.high * -0.5) return;
     for (const p of parts) p.style.opacity = 0;
     scroll.reach(section, 0.4, () => {
       for (const p of parts) p.style.opacity = "";
@@ -172,7 +174,7 @@ function entrances(scroll) {
   const [hero, name] = [$(".hero"), $(".hero .name")];
   let was = -1;
   scroll.on(() => {
-    const p = Math.min(1, Math.max(0, scrollY / spot(hero).height));
+    const p = Math.min(1, Math.max(0, pane.at / spot(hero).height));
     if (p !== was) name.style.transform = (was = p) ? `translateY(${-26 * p}%)` : "";
   });
 }
@@ -208,7 +210,7 @@ export function startStory(scroll, signal) {
   }
   scroll.on(() => {
     const box = spot($(".night"));
-    sky((innerHeight - box.top) / (innerHeight + box.height));
+    sky((pane.high - box.top) / (pane.high + box.height));
   });
   if (!calm.matches) document.fonts.ready.then(() => signal.aborted || entrances(scroll));
   signal.addEventListener("abort", () => {
