@@ -58,6 +58,25 @@ test("what the scripts look for is on the page", () => {
   for (const page of PAGES) for (const [, what] of read(page).matchAll(/data-show="(\w+)"/g)) assert.ok(new RegExp(`\\b${what}\\b`).test(shows) || read(page).includes(`data-card="${what}"`), `${page}: ${what}`);
 });
 
+test("every page names the scripts it needs, and no others", () => {
+  const met = (name, all = new Set()) => {
+    if (all.has(name)) return all;
+    all.add(name);
+    for (const [, next] of read(`src/${name}`).matchAll(/^import .* from "\.\/([\w-]+\.js)";$/gm)) met(next, all);
+    return all;
+  };
+  const parts = [...read("src/main.js").matchAll(/"(\.\w+)": \(\) => import\("\.\/([\w-]+\.js)"\)/g)];
+  assert.equal(parts.length, 3);
+  for (const page of PAGES) {
+    const html = read(page);
+    const all = met("main.js");
+    for (const [, mark, name] of parts) if (html.includes(`class="${mark.slice(1)}"`)) met(name, all);
+    all.delete("main.js");
+    const named = [...html.matchAll(/<link rel="modulepreload" href="\/src\/([\w-]+\.js)">/g)].map((m) => m[1]);
+    assert.deepEqual(named.sort(), [...all].sort(), page);
+  }
+});
+
 test("a spring comes to rest where it is sent, and rubber never tears", () => {
   const s = new Spring();
   s.send(100, 420, 0.7);

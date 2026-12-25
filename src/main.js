@@ -3,16 +3,21 @@
 import { glideTo, halt, startGlide } from "./glide.js";
 import { atPage, howFar, startIsle } from "./isle.js";
 import { calm, follow, pane, rests, spot } from "./motion.js";
-import { real } from "./real.js";
 import { marks, startShow } from "./show.js";
 import { letSink, startSky, turnTo } from "./sky.js";
-import { startStory } from "./story.js";
-import { studio } from "./studio.js";
 import { systemOf } from "./system.js";
 
 const $ = (what) => document.querySelector(what);
 const system = systemOf({ userAgent: navigator.userAgent, platform: navigator.userAgentData?.platform || navigator.platform, touch: navigator.maxTouchPoints });
 let gone = new AbortController();
+
+/** What only some pages have comes with them. Each is started with the page. */
+const PARTS = {
+  ".hero": () => import("./story.js").then((it) => it.startStory),
+  ".desk": () => import("./real.js").then((it) => it.real),
+  ".dials": () => import("./studio.js").then((it) => it.studio),
+};
+const needs = (page) => Promise.all(Object.keys(PARTS).filter((what) => page.querySelector(what)).map((what) => PARTS[what]()));
 
 /** On the first page the hour goes with the scrolling: each part has its own. */
 function hours(scroll) {
@@ -27,7 +32,7 @@ function hours(scroll) {
   });
 }
 
-function begin(first) {
+function begin(first, parts) {
   gone.abort();
   gone = new AbortController();
   const { signal } = gone;
@@ -38,9 +43,7 @@ function begin(first) {
   letSink(!home);
   if (home) hours(scroll);
   else turnTo(Number(document.body.dataset.time), first);
-  if (home) startStory(scroll, signal);
-  if ($(".desk")) real(scroll, signal);
-  if ($(".dials")) studio(scroll, signal);
+  for (const start of parts) start(scroll, signal);
   if (system && $(`#os-${system}`)) $(`#os-${system}`).checked = true;
   if ($(".pick") && location.hash) {
     const asked = $(`#os-${location.hash.slice(1)}`);
@@ -54,7 +57,8 @@ startSky(Number(document.body.dataset.time));
 startIsle();
 startShow();
 startGlide();
-begin(true);
+// Without them the page still has its words, its sky and its island.
+needs(document).catch(() => []).then((parts) => going || begin(true, parts));
 
 /* Going on without a new page, where the browser can. */
 const pages = new Map();
@@ -73,10 +77,11 @@ const ours = (a) => a && a.origin === location.origin && !a.target && !a.hasAttr
 let going = 0;
 async function go(url, { back = false, y = 0 } = {}) {
   const mine = ++going;
-  let next;
+  let [next, parts] = [null, []];
   try {
     next = new DOMParser().parseFromString(await fetched(url.pathname), "text/html");
     if (!next.querySelector("main")) throw new Error("no page");
+    parts = await needs(next);
   } catch {
     return location.assign(url);
   }
@@ -96,7 +101,7 @@ async function go(url, { back = false, y = 0 } = {}) {
     const to = url.hash && document.getElementById(url.hash.slice(1));
     if (to) to.scrollIntoView();
     else scrollTo(0, y);
-    begin(false);
+    begin(false, parts);
   };
   if (document.startViewTransition && !calm.matches) {
     const { classList } = document.documentElement;
