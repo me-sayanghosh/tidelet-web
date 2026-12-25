@@ -8,7 +8,7 @@ SITE = "https://tidelet.pages.dev/"
 REPO = "https://github.com/me-sayanghosh/tidelet-releases"
 FILES = REPO + "/releases/latest/download/"
 GUIDE = REPO + "/blob/main/GUIDE.md"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DATE = "25 December 2026"
 
 # Drawn on 24 by 24: what is filled, then what is a line, and how thick that is.
@@ -226,7 +226,7 @@ four = "".join(f'''
 
 def four_looks(time=""):
     return f'''<section class="four"{time}>
-      <header><p class="since">In {VERSION}</p><h2>Four with weather.</h2><p>Rain, snow or fireflies, behind any open card. Click a card, and your island up there changes into it.</p></header>
+      <header><p class="since">Since 1.0.0</p><h2>Four with weather.</h2><p>Rain, snow or fireflies, behind any open card. Click a card, and your island up there changes into it.</p></header>
       <div class="shelf" role="group" aria-label="Looks with weather">{four}
       </div>
       <p class="fine">Any look goes with any weather. It rests while you are on battery.</p>
@@ -315,7 +315,7 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
     </div></section>
 
     <section class="news" id="new" data-time="1"><h2>New in {VERSION}</h2><div>
-      <ul><li>The very first version of Tidelet.</li></ul>
+      <ul><li>Every open session of Claude Code, by its name, with nothing to connect.</li><li>With no music, but an AI tool at work, it opens on the AI card.</li><li>Less than half the processor time to show a session at work.</li></ul>
       <a class="button quiet" href="/changelog/">See all of it</a>
     </div></section>
 
@@ -384,12 +384,12 @@ page("features/index.html", "Features", 0.25, "Features: music, calls, AI tools 
 # ---------------------------------------------------------------- AI
 page("ai/index.html", "AI", 0.75, "Claude Code and Codex on your island | Tidelet", "See how much of your Claude Code and Codex limits is used, which session waits for you, and answer permission requests from a small island.", inner(
     "Know who waits", "Claude Code and Codex work in windows you cannot see. The island shows how much is used, which session works, and which one waits for you.",
-    f'''<section class="split"><h2>Limits, before you hit them</h2><div><p>The card shows how much of the 5-hour and the weekly limit is used, and when each one starts again. Every open session of Claude Code is listed by name: at work, waiting for you, or done.</p><p>Codex can be followed too, by reading the logs it keeps on your computer. Turn it on under <b>AI tools</b>.</p></div></section>
+    f'''<section class="split"><h2>Limits, before you hit them</h2><div><p>The card shows how much of the 5-hour and the weekly limit is used, and when each one starts again. Every open session of Claude Code is listed by name: at work, waiting for you, or done. That list needs no connecting.</p><p>Codex can be followed too, by reading the logs it keeps on your computer. Turn it on under <b>AI tools</b>.</p></div></section>
       <section class="split"><h2>The whole command, or none</h2><div><p>When Claude Code asks for permission, you see all of what it wants to run. Allow it or deny it from wherever you are.</p><p>Nothing is ever allowed without your click. If you do not answer in time, it asks in its own window as always. A command that hides characters, or is too long to show in full, is never offered here.</p><p>{shows("ask", "Let it ask you")}</p></div></section>
       <section class="split"><h2>Questions, with buttons</h2><div><p>When it gives you choices, they are buttons on the island. One click, and it goes on.</p><p>{shows("which", "Ask me something", "button quiet")}</p></div></section>
       <section class="split"><h2>Replies stay with you</h2><div><p>When a session is done, its last reply is there to read. Replies and questions go from the tool to the island on your own computer. They stay in memory and are never saved.</p></div></section>
       <section class="split" id="connect"><h2>It asks before it connects</h2><div><p>Click <b>Connect</b> on the AI card, or run the command below. It shows what it would add to the settings of Claude Code, does nothing until you agree, and keeps a copy of the file beside it.</p>{command("tidelet connect claude")}<p>This takes all of it out again:</p>{command("tidelet disconnect claude")}</div></section>
-      <section><h2>Side by side</h2>{table(["", "Claude Code", "Codex"], [("Limits", "Yes", "Yes"), ("Works, or is done", "Yes", "Yes"), ("Last reply", "Yes", "Yes"), ("Permission", "On the island", "In its own window"), ("Questions", "On the island", "In its own window"), ("To start", "Click Connect", "Turn it on in the settings")])}</section>
+      <section><h2>Side by side</h2>{table(["", "Claude Code", "Codex"], [("Limits", "Yes", "Yes"), ("Works, or is done", "Yes", "Yes"), ("Last reply", "Yes", "Yes"), ("Permission", "On the island", "In its own window"), ("Questions", "On the island", "In its own window"), ("To start", "Nothing for the list of sessions, Connect for the rest", "Turn it on in the settings")])}</section>
       <section><h2>Any command, two words more</h2><div class="halves"><pre class="terminal still" tabindex="0" aria-label="A test run, as an example"><b>$ tidelet run npm test</b>
 142 tests, 0 failed
 <i>✓ The island says: npm test passed, 0:04</i></pre><div><p>Put <code>tidelet run</code> before whatever takes a while. Its output and exit code stay as they were, and the island tells you how it ended.</p><p>Or let a script wait for your click. It ends with 0 for yes, 1 for no and 3 for no answer, so it never goes on by itself.</p>{command('tidelet ask "Deploy to production?" &amp;&amp; ./deploy.sh')}<p>{shows("run", "Run the tests")}</p></div></div></section>''',
@@ -445,7 +445,7 @@ page("download/index.html", "Download", 1, f"Download Tidelet {VERSION} for Wind
           <div data-for="mac">{facts([("Version", f"{VERSION}, {DATE}"), ("File", "Tidelet.dmg, 5.4 MB"), ("Runs on", "macOS 13 or later, Apple silicon or Intel"), ("Memory", "18 to 33 MB, and 4 MB for the helper that hears what plays"), ("Price", "Free")])}{get("Tidelet.dmg", "Download for Mac", "Next: drag it onto Applications")}<p>The first time, macOS will refuse, as Apple has not seen this app. Open <b>System Settings</b>, <b>Privacy &amp; Security</b>, and click <b>Open Anyway</b>.</p></div>
           <div data-for="linux">{facts([("Version", f"{VERSION}, {DATE}"), ("File", "tidelet-amd64.deb, 2.7 MB"), ("Runs on", "glibc 2.31 or later, X11 and Wayland"), ("Memory", "6 to 15 MB"), ("Price", "Free")])}{get("tidelet-amd64.deb", "Download the deb", "Next: install it with apt")}<a class="button quiet" href="{FILES}tidelet-x86_64.rpm">Download the rpm</a><p>For all others there is a <a href="{FILES}tidelet-linux-x86_64.tar.gz">tar.gz</a> that needs no root. On ARM: <a href="{FILES}tidelet-arm64.deb">deb</a>, <a href="{FILES}tidelet-aarch64.rpm">rpm</a>, <a href="{FILES}tidelet-linux-aarch64.tar.gz">tar.gz</a>.</p></div>
         </div></header>
-      <section><h2>Good to know first</h2><div class="notes"><div><h3>It is new</h3><p>This is the first version. It was tried on a Mac, on virtual Linux desktops, and on Windows under Wine and on GitHub's machines, but not yet on many real ones. <a href="{REPO}/issues">Tell me</a> if something is off.</p></div><div><h3>It asks first</h3><p>It changes nothing in the settings of your AI tools until you click Connect and have seen what it would add. <a href="/ai/">How it connects</a></p></div><div><h3>It keeps to itself</h3><p>There is no account. Lyrics, calendar, pull requests and the update check use the network, and each is off until you turn it on. <a href="/privacy/">What goes online</a></p></div></div></section>
+      <section><h2>Good to know first</h2><div class="notes"><div><h3>It is new</h3><p>The first version came out in December 2026. Tidelet was tried on a Mac, on virtual Linux desktops, and on Windows under Wine and on GitHub's machines, but not yet on many real ones. <a href="{REPO}/issues">Tell me</a> if something is off.</p></div><div><h3>It asks first</h3><p>It changes nothing in the settings of your AI tools until you click Connect and have seen what it would add. <a href="/ai/">How it connects</a></p></div><div><h3>It keeps to itself</h3><p>There is no account. Lyrics, calendar, pull requests and the update check use the network, and each is off until you turn it on. <a href="/privacy/">What goes online</a></p></div></div></section>
       <section><h2>Then, three steps</h2>
         {steps("windows", [("Open it", "Open Tidelet-setup.exe. It installs for you alone and needs no administrator."), ("Let it run", "If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>."), ("Place it", "Point at the island to open it, and drag it to where you like it.")])}
         {steps("mac", [("Drag it", "Open Tidelet.dmg, drag Tidelet onto Applications, and open it there."), ("Let it run", "Open <b>System Settings</b>, <b>Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>."), ("Place it", "Point at the island to open it, and drag it to where you like it.")])}
@@ -466,7 +466,21 @@ page("download/index.html", "Download", 1, f"Download Tidelet {VERSION} for Wind
 # ---------------------------------------------------------------- Changelog
 page("changelog/index.html", "Changelog", 0.5, "Changelog: what is new in Tidelet", "What changed in each version of Tidelet, newest first, with what is good to know before you install it.", inner(
     "What is new, and when", "Newest first. The files are on GitHub, with their checksums.",
-    f'''<section class="release"><div><h2>{VERSION}</h2><p>{DATE}<br><a href="{REPO}/releases">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>The first version.</p>
+    f'''<section class="release"><div><h2>{VERSION}</h2><p>{DATE}<br><a href="{REPO}/releases/tag/v{VERSION}">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>What using it with the real Claude Code, on real computers, taught.</p>
+        <ul><li><b>All your sessions.</b> The AI card lists every open session of Claude Code by its name, also those from before Tidelet started, and without connecting anything. <code>tidelet sessions</code> prints the list.</li>
+        <li><b>The right card first.</b> With no music, but an AI tool at work, the island opens on the AI card.</li>
+        <li><b>Lighter.</b> A session at work costs less than half as much processor time to show, and following Codex costs none while nothing happens.</li>
+        <li><b>Your own folder.</b> Works with Claude Code when its settings are in a folder of your choice.</li></ul>
+        <h3>Better</h3><ul><li>A session that you interrupt with Escape no longer looks as if it waited for you. One whose terminal was closed leaves at once, along with its questions.</li>
+        <li>A Codex session that was ended by force no longer looks busy for hours.</li>
+        <li>The meeting card no longer calls you free while your calendar is still being read, or did not answer. Large calendars get the time they need.</li>
+        <li>On Windows, a text you copy is no longer missed when the app you copied it from is slow to let go of it.</li>
+        <li>On Windows, dragging files onto the island shows the right pointer in every app. Only files can be dropped, and it says so while you carry something else.</li>
+        <li>On Windows, updating while Tidelet runs, and removing it, no longer leave an old file behind when the computer is slow.</li>
+        <li>On Linux, VLC shows up once and not twice, and older versions of Spotify have their covers and can be wound.</li></ul>
+        <h3>Install</h3>{table(["System", "Download", "Then"], [("Windows 10 or 11", f'<a href="{FILES}Tidelet-setup.exe"><code>Tidelet-setup.exe</code></a>', "Open it. It needs no administrator."), ("macOS 13 or later", f'<a href="{FILES}Tidelet.dmg"><code>Tidelet.dmg</code></a>', "Open it, drag Tidelet onto Applications, and open it there."), ("Debian, Ubuntu, Mint", f'<a href="{FILES}tidelet-amd64.deb"><code>tidelet-amd64.deb</code></a>', "Install it with apt."), ("Fedora, openSUSE", f'<a href="{FILES}tidelet-x86_64.rpm"><code>tidelet-x86_64.rpm</code></a>', "Install it with dnf."), ("Any other Linux", f'<a href="{FILES}tidelet-linux-x86_64.tar.gz"><code>tidelet-linux-x86_64.tar.gz</code></a>', "Unpack it and run <code>install.sh</code>. It needs no root.")])}
+        <h3>Good to know</h3><ul><li>The programs are not signed by Apple or Microsoft, so both warn the first time. The <a href="/download/">download page</a> says what to click.</li><li>macOS was tried on a Mac, Linux on virtual desktops with X11 and Wayland, and Windows under Wine and on GitHub's own Windows machines, but not yet on many real ones.</li></ul></div></section>
+      <section class="release"><div><h2>1.0.0</h2><p>25 December 2026<br><a href="{REPO}/releases/tag/v1.0.0">On GitHub</a></p></div><div class="prose"><h3>New</h3><p>The first version.</p>
         <ul><li><b>Put it anywhere.</b> Drag it to any edge or corner, or hold Alt and leave it anywhere at all. It remembers its place on each screen, and stands upright on a side edge.</li>
         <li><b>Music</b> from any app or browser, with controls, volume, seeking and, if you want them, lyrics.</li>
         <li><b>AI tools.</b> See what Claude Code and Codex are up to and how much of your limits is used. Answer questions and permission requests from the island.</li>
@@ -475,9 +489,7 @@ page("changelog/index.html", "Changelog", 0.5, "Changelog: what is new in Tidele
         <li><b>At hand.</b> A shelf for files you drag in and out, and what you copied last.</li>
         <li><b>For scripts.</b> <code>tidelet run</code>, <code>tidelet push</code> and <code>tidelet ask</code>.</li>
         <li><b>Your look.</b> Eleven themes, your own colours, corners, size and weather.</li>
-        <li><b>For everyone.</b> Works with screen readers and the keyboard alone, and follows the contrast and reduced motion of your system.</li></ul>
-        <h3>Install</h3>{table(["System", "Download", "Then"], [("Windows 10 or 11", f'<a href="{FILES}Tidelet-setup.exe"><code>Tidelet-setup.exe</code></a>', "Open it. It needs no administrator."), ("macOS 13 or later", f'<a href="{FILES}Tidelet.dmg"><code>Tidelet.dmg</code></a>', "Open it, drag Tidelet onto Applications, and open it there."), ("Debian, Ubuntu, Mint", f'<a href="{FILES}tidelet-amd64.deb"><code>tidelet-amd64.deb</code></a>', "Install it with apt."), ("Fedora, openSUSE", f'<a href="{FILES}tidelet-x86_64.rpm"><code>tidelet-x86_64.rpm</code></a>', "Install it with dnf."), ("Any other Linux", f'<a href="{FILES}tidelet-linux-x86_64.tar.gz"><code>tidelet-linux-x86_64.tar.gz</code></a>', "Unpack it and run <code>install.sh</code>. It needs no root.")])}
-        <h3>Good to know</h3><ul><li>The programs are not signed by Apple or Microsoft, so both warn the first time. The <a href="/download/">download page</a> says what to click.</li><li>macOS was tried on a Mac, Linux on virtual desktops with X11 and Wayland, and Windows under Wine and on GitHub's own Windows machines, but not yet on many real ones.</li></ul></div></section>'''))
+        <li><b>For everyone.</b> Works with screen readers and the keyboard alone, and follows the contrast and reduced motion of your system.</li></ul></div></section>'''))
 
 # ---------------------------------------------------------------- Privacy
 page("privacy/index.html", "Privacy", 0.75, "Privacy: Tidelet", "What the Tidelet app and this website do with your information, which is next to nothing.", inner(
