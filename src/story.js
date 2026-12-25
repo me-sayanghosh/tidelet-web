@@ -2,7 +2,7 @@
 // for every scene, and what moves on each stage.
 import * as isle from "./isle.js";
 import { player } from "./player.js";
-import { bring, calm, glide, over, pane, settle, spot, words } from "./motion.js";
+import { bring, calm, glide, lean, over, pane, settle, spot, words } from "./motion.js";
 import { rubber } from "./spring.js";
 import { stars } from "./stars.js";
 
@@ -17,7 +17,7 @@ function sung(signal) {
     if (text === now) return;
     now = text;
     box.replaceChildren(...text.split(" ").map((w) => Object.assign(document.createElement("span"), { textContent: `${w} ` })));
-    if (!calm.matches) bring(box.children, { transform: "translateY(60%)", opacity: 0, filter: "blur(10px)" }, { long: 0.5, apart: 0.07, ease: over(1.6) });
+    if (!calm.matches) bring(box.children, { transform: "translateY(60%)", opacity: 0, ...(lean() ? {} : { filter: "blur(10px)" }) }, { long: 0.5, apart: 0.07, ease: over(1.6) });
   };
   set(player.song.title);
   isle.events.addEventListener("line", (e) => set(e.detail), { signal });

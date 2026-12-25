@@ -1,6 +1,6 @@
 // The picture behind the small desktop: the cover of "Low Sun", come to life.
 import { brush, pace } from "./brush.js";
-import { calm } from "./motion.js";
+import { calm, lighten } from "./motion.js";
 
 const DRAW = `
 precision highp float;
@@ -99,7 +99,7 @@ export async function sea(canvas, signal) {
     if (!seen) return undefined;
     paint(t);
     return still ? undefined : 26;
-  }, () => (still = true));
+  }, () => ((still = true), lighten()));
   const soon = () => seen && going.soon();
   const sight = new IntersectionObserver((all) => ((seen = all.at(-1).isIntersecting), soon()));
   sight.observe(canvas);

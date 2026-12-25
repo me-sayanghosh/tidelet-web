@@ -1,7 +1,7 @@
 // The sky behind it all. Five moments of a day, and every one in between, are
 // drawn on the graphics card at half size, and as a plain gradient without one.
 import { brush, pace } from "./brush.js";
-import { calm, pane } from "./motion.js";
+import { calm, lighten, pane } from "./motion.js";
 
 const rgb = (hex) => [16, 8, 0].map((by) => ((parseInt(hex, 16) >> by) & 255) / 255);
 const moment = (high, middle, low, cloud, light, at, clouds, stars, halo) => ({
@@ -157,7 +157,7 @@ const going = pace((t, gap) => {
   // It may stop only once the hour it stops at is drawn.
   if (calm.matches || resting) return due ? undefined : 20;
   return Math.hypot(eye.tx - eye.x, eye.ty - eye.y) > 0.004 ? 20 : 54;
-}, () => (resting = true));
+}, () => ((resting = true), lighten()));
 const soon = () => going.soon();
 
 /** 0 is the morning, 0.5 dusk, 0.75 night and 1 the next sunrise. */

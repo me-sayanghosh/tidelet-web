@@ -451,6 +451,11 @@ kbd { display: grid; place-items: center; min-width: clamp(58px, 7vw, 112px); he
 @keyframes leave { to { opacity: 0; } }
 @keyframes arrive { from { opacity: 0; transform: translateY(26px); } }
 
+/* On a lean device nothing is blurred over a picture that moves: src/early.js. */
+.lean .button.quiet { backdrop-filter: none; }
+.lean .dock { background: linear-gradient(rgb(42 18 60 / 0.94), rgb(28 14 52 / 0.96)); backdrop-filter: none; }
+.lean .opened { filter: none; }
+
 @media (max-width: 1100px) and (min-width: 861px) { .swatches button { font-size: 12.5px; } }
 @media (max-width: 860px) {
   .start, .news, .split, .steps, .notes, .studio, .halves, .camera, .release, .group, .real > header, .inner > header.get { grid-template-columns: minmax(0, 1fr); }

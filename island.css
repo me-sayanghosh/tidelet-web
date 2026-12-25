@@ -359,6 +359,12 @@
 .slim .more { font-size: 14.5px; color: var(--hue); }
 .more:empty { display: none; }
 
+/* On a lean device things only fade: a blur that changes is drawn anew every time. */
+.lean #isle :is(.bar, .card, .page, .here, .end, .lyrics button) { filter: none; }
+.lean #isle .fresh { animation-name: rises; }
+.lean #isle.ground-glass .skin { backdrop-filter: blur(var(--haze, 7px)) var(--tone); }
+.lean #isle.ground-glass .bubble::before { backdrop-filter: var(--behind); }
+
 @media (pointer: coarse) { #isle { --pill: 42px; } }
 @media (max-width: 420px) {
   [data-card="menu"] a { gap: 9px; padding: 0 10px; }

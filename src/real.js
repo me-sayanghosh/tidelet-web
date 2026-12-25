@@ -189,8 +189,9 @@ export function real(scroll, signal) {
     app.play(40);
   };
 
-  // It is as large as all the rest of the page, so it comes when it is near.
-  scroll.reach(desk, 3, async () => {
+  // It is far larger than all the rest of the page, so it comes when it is near, and
+  // for those who save data only once they are there.
+  scroll.reach(desk, navigator.connection?.saveData ? 0.8 : 3, async () => {
     try {
       it = await load("/assets/island.wasm");
       // Starting it takes a while, so it waits for a moment when nothing moves.

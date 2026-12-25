@@ -2,7 +2,7 @@
 // each part of the page can play on. The real one is in src/island.js.
 import { Spring, rubber } from "./spring.js";
 import { bends, lens } from "./lens.js";
-import { calm, long, pane } from "./motion.js";
+import { calm, lean, long, pane } from "./motion.js";
 import { SONGS, lineAt, player } from "./player.js";
 import { inkOn } from "./sky.js";
 
@@ -120,10 +120,16 @@ function tick(t) {
   else grind();
 }
 
-/* At rest the glass gets a lens of just its size; on the way it is only blurred. */
+/* At rest the glass gets a lens of just its size; on the way it is only blurred.
+   It is ground when there is nothing else to do, and not at all on a lean device. */
 const ground = new Map();
+let grinding = 0;
 function grind() {
-  if (!bends || look.behind !== PLAIN || wearing.flush) return;
+  if (!bends || grinding) return;
+  grinding = requestIdleCallback(() => ((grinding = 0), asked || grab || polish()), { timeout: 600 });
+}
+function polish() {
+  if (lean() || look.behind !== PLAIN || wearing.flush) return;
   const pill = pillHeight();
   const [w, h] = [Math.round(s.w.to), Math.round(s.h.to)];
   const name = `lens-${w}-${h}`;
@@ -176,7 +182,7 @@ function place() {
     inside.clipPath = `inset(0 ${side}px ${480 - h}px round ${top}px ${top}px ${r}px ${r}px)`;
   }
   const moving = parts.moving.style;
-  moving.filter = haze > 0.1 ? `blur(${haze}px)` : "";
+  moving.filter = haze > 0.1 && !lean() ? `blur(${haze}px)` : "";
   moving.transform = Math.abs(s.slip.at) > 0.1 ? `translateX(${s.slip.at}px)` : "";
   const out = s.wide.at / 2;
   const get = Math.max(0, s.getBig.at);

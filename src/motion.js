@@ -1,6 +1,9 @@
 // Scrolling and time: what starts when a part of the page comes by.
 
 export const calm = matchMedia("(prefers-reduced-motion: reduce)");
+/** Whether to go easy on this device: src/early.js guesses, and slow pictures tell. */
+export const lean = () => document.documentElement.classList.contains("lean");
+export const lighten = () => document.documentElement.classList.add("lean");
 
 /** Turns any curve into one that CSS takes. */
 const curve = (f, steps = 40) => `linear(${Array.from({ length: steps + 1 }, (_, i) => f(i / steps).toFixed(4)).join(", ")})`;

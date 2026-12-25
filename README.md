@@ -31,7 +31,7 @@ Pushing to GitHub does not publish anything.
 | `src/player.js` | the example songs, made as they play |
 | `src/studio.js` | the colours and corners on the page of themes |
 | `src/spring.js`, `src/motion.js` | what the others move things with |
-| `src/early.js` | what has to be known before the page is drawn |
+| `src/early.js` | what has to be known before the page is drawn, and which devices to go easy on: those are `.lean` |
 | `src/real.js`, `src/island.js` | the real app: what the dock makes it do, and its windows |
 | `src/desk.js`, `src/sea.js` | the desktop under it: a terminal, a note, a call, and the sea behind them |
 | `assets/island.wasm` | the app. Written by `scripts/web.sh` in its own repository |

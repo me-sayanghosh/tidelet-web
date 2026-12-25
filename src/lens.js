@@ -32,8 +32,14 @@ export function lens(id, w, h, r, { rim = Math.min(r, 14), much = 26, blur = 5 }
   const canvas = Object.assign(document.createElement("canvas"), { width: across, height: down });
   const on = canvas.getContext("2d");
   const map = on.createImageData(across, down);
-  for (let y = 0, at = 0; y < down; y++) {
-    for (let x = 0; x < across; x++, at += 4) {
+  // Only the rim bends. All within it looks straight on, and that is most of it.
+  new Uint32Array(map.data.buffer).fill(0xff808080);
+  const edge = Math.ceil(Math.max(r, rim));
+  for (let y = 0; y < down; y++) {
+    const inner = y >= rim && y < down - rim;
+    for (let x = 0; x < across; x++) {
+      if (inner && x === edge && across - edge > x) x = across - edge;
+      const at = (y * across + x) * 4;
       const [bx, by] = bendAt(x + 0.5 - across / 2, y + 0.5 - down / 2, across, down, r, rim);
       map.data.set([128 + bx * 127, 128 + by * 127, 128, 255], at);
     }
