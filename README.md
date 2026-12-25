@@ -9,7 +9,8 @@ npm start       # http://127.0.0.1:4173
 npm run pages   # writes the pages again, after a change to tools/pages.py
 npm test        # pages, links within the site, downloads, and the island with every button
 npm run links   # asks for every address outside that the pages point to
-npm run deploy  # tests, then publishes to Cloudflare Pages
+npm run build   # writes what would be published to the folder dist
+npm run deploy  # tests, packs, then publishes to Cloudflare Pages
 ```
 
 Pushing to GitHub does not publish anything.
@@ -34,6 +35,8 @@ Pushing to GitHub does not publish anything.
 | `src/early.js` | what has to be known before the page is drawn, and which devices to go easy on: those are `.lean` |
 | `src/real.js`, `src/island.js` | the real app: what the dock makes it do, and its windows |
 | `src/desk.js`, `src/sea.js` | the desktop under it: a terminal, a note, a call, and the sea behind them |
+| `tools/pack.js` | joins, shrinks and names the scripts and styles of what is published. The files here stay as they are |
+| `docs/performance-plan.md` | what made the site heavy, and what was done about it |
 | `assets/island.wasm` | the app. Written by `scripts/web.sh` in its own repository |
 | `assets/inter.woff2` | the typeface, under the SIL Open Font License |
 
