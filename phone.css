@@ -32,7 +32,7 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
   .js #isle:not([data-view=""]) .bar .end { opacity: 0; }
   /* A thumb that scrolls the page may begin on a card, unless it was asked for. */
   .js #isle:not([data-by="visitor"]) :is(.inside, input[type="range"]) { touch-action: pan-y; }
-  #isle[data-flush="true"] .skin { border-radius: var(--r, 18px) var(--r, 18px) 0 0; }
+  #isle[data-flush="true"][data-corner="round"] .skin { border-radius: var(--r, 18px) var(--r, 18px) 0 0; }
   #isle[data-flush="true"] { bottom: 0 !important; }
   /* A line between a card and the bar it came out of. */
   .js #isle .bar::before { content: ""; position: absolute; inset: 0 20px auto; height: 1px; background: var(--faint); opacity: 0; transition: opacity 0.2s; }
@@ -44,6 +44,12 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
   .js #isle [data-card="todo"] li button { height: 46px; font-size: 16px; }
   .js #isle .more button { height: 42px; padding: 0 18px; border-radius: 21px; }
   .js #isle .words-on { top: 28px; right: 44px; width: 46px; height: 46px; }
+  /* A picture is larger behind a card here, and its words are over more of it. */
+  .js #isle[data-look="courier"] { --shade: rgb(30 12 2 / 0.7); }
+  .js #isle[data-look="fox"] { --shade: rgb(8 4 26 / 0.72); }
+  .js #isle[data-look="wanderer"] { --shade: rgb(4 14 5 / 0.66); }
+  /* The trees stand clear of the arrow. */
+  #isle[data-look="christmas"] .ground { background-position: -36px 100%; background-repeat: repeat-x; }
   .fillet { top: auto; bottom: 0; }
   .fillet.a { mask: radial-gradient(circle at 0 0, transparent 8.6px, #000 9px); }
   .fillet.b { mask: radial-gradient(circle at 100% 0, transparent 8.6px, #000 9px); }
@@ -92,13 +98,16 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
   .swatches i { height: clamp(72px, 13svh, 104px); border-radius: 26px 6px 12px 6px; }
 
   .four { padding-block: 72px 40px; }
-  .shelf { display: flex; gap: 16px; margin: 0 calc(var(--side) * -1); padding: 32px var(--side) 36px; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); }
+  .shelf { display: flex; gap: 16px; margin: -28px calc(var(--side) * -1) 0; padding: 64px var(--side) 56px; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); }
   .shelf button { flex: 0 0 82vw; align-content: start; gap: 18px; scroll-snap-align: start; }
 
   .real { padding-block: 72px 80px; }
   .real > header { gap: 14px; }
   /* What is pressed and what comes of it are in one picture. */
   .desk { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: calc(100svh - var(--foot) - 16px); min-height: 460px; max-height: 700px; margin: 24px -8px 0; }
+  /* A finger on the little desktop scrolls the page, and nothing in it. */
+  .log, #term { overflow: hidden; }
+  .win-bar { touch-action: pan-y; }
   .log { height: clamp(96px, 20svh, 170px); }
   .dock { display: flex; gap: 22px; padding: 12px 16px 16px; scroll-padding-inline: 16px; }
   .dock > div { flex: none; scroll-snap-align: start; }
@@ -284,7 +293,7 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
   .swatches button { flex-basis: 84px; }
   .swatches i { height: 64px; }
   .four { padding-block: 40px 24px; }
-  .shelf { padding-block: 24px 28px; }
+  .shelf { padding-block: 56px 52px; }
   .shelf button { flex-basis: 300px; }
 
   /* The keys are beside the picture, and the island below them. */

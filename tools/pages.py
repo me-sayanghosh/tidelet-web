@@ -256,18 +256,18 @@ tries = "".join(f'<li data-try="{w}">{icon("check", 18)}<span class="sr"></span>
 CHIPS = [("call", "mic", "A call"), ("meeting", "calendar", "A meeting"), ("timer", "timer", "A timer"), ("pull", "branch", "A pull request"), ("script", "send", "A script"), ("run", "prompt", "Run the tests")]
 chips = "".join(f'<button type="button" data-show="{w}">{icon(i, 44)}<span>{t}</span></button>' for w, i, t in CHIPS)
 swatches = "".join(f'<button type="button" data-wear="{n.lower()}" data-play="{20 + i}" data-look="{n.lower()}" aria-pressed="false"><i></i><span>{n}</span></button>' for i, n in enumerate(LOOKS))
-FOUR = [("draft", "rain", "Draft", "A blueprint, its corners cut clean off. Here in the rain."), ("phosphor", "", "Phosphor", "An old green screen, down to the lines."),
-        ("aurora", "snow", "Aurora", "Two lights low over a dark sky, and snow."), ("moss", "fireflies", "Moss", "Deep green, with fireflies about.")]
+FOUR = [("courier", "", "Courier", "Loud yellow, with all four corners cut."), ("fox", "", "Fox Mask", "Red ink, and only two corners cut."),
+        ("wanderer", "", "Wanderer", "Deep green, and a light about to go off."), ("christmas", "snow", "Christmas", "Three trees in the snow, under a string of lights.")]
 four = "".join(f'''
-        <button type="button" data-wear="{look}" data-sky="{sky}" data-look="{look}" data-weather="{sky}" aria-pressed="false"><span class="lift"><span class="outline"><span class="pane"><span class="scenery"><i class="ground"></i><i class="weather">{FLIES}</i></span><span class="playing" aria-hidden="true">{sleeve("sun", "four-" + look, ' class="sleeve-art"')}<span><b>Low Sun</b><small>Harbour Lights</small></span><i class="at"></i><span class="keyrow">{icon("next")}{icon("pause")}{icon("next")}</span></span></span></span></span><span class="called"><b>{name}</b><span>{text}</span></span></button>''' for look, sky, name, text in FOUR)
+        <button type="button" data-wear="{look}" data-sky="{sky}" data-look="{look}" data-weather="{sky}" aria-pressed="false"><span class="lift"><span class="outline"><span class="pane"><span class="scenery">{"" if sky else f'<img src="/assets/looks/{look}.webp" alt="" width="1380" height="750" loading="lazy" decoding="async">'}<i class="ground"></i><i class="weather">{FLIES}</i></span><span class="playing" aria-hidden="true">{sleeve("sun", "four-" + look, ' class="sleeve-art"')}<span><b>Low Sun</b><small>Harbour Lights</small></span><i class="at"></i><span class="keyrow">{icon("next")}{icon("pause")}{icon("next")}</span></span></span></span></span><span class="called"><b>{name}</b><span>{text}</span></span></button>''' for look, sky, name, text in FOUR)
 
 
-def four_looks(time=""):
-    return f'''<section class="four"{time}>
-      <header><p class="since">Since 1.0.0</p><h2>Four with weather.</h2><p>Rain, snow or fireflies, behind any open card. Pick one, and the island of this page puts it on.</p></header>
-      <div class="shelf" role="group" aria-label="Looks with weather">{four}
+def four_looks(more=""):
+    return f'''<section class="four"{more}>
+      <header><p class="since">New on this site</p><h2>Four with a character.</h2><p>Each has a picture or scenery of its own, and its own outline and corners. Pick one, and the island of this page puts it on.</p></header>
+      <div class="shelf" role="group" aria-label="Looks with a character">{four}
       </div>
-      <p class="fine">Any look goes with any weather. It rests while you are on battery.</p>
+      <p class="fine">Drawn for the island on this site. The app comes with eleven looks of its own.</p>
     </section>'''
 
 
@@ -326,7 +326,7 @@ page("index.html", "Tidelet", 0, "Tidelet: a small island for Windows, Mac and L
       </div>
     </div></section>
 
-    {four_looks(' id="weather" data-time="0.62"')}
+    {four_looks(' id="character" data-time="0.62"')}
 
     <section class="real" id="real" data-time="0.68">
       <header><h2>This one is the app.</h2><p>No picture and no copy: Tidelet itself, compiled for this page. Only the desktop around it is made up, so nothing here can break. Press what you like.</p></header>

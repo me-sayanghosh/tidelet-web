@@ -21,6 +21,11 @@
 [data-look="phosphor"] { --top: #07130c; --bottom: #050d08; --accent: #77f590; --on: 214 255 222; --rim: rgb(119 245 144 / 0.5); --pen: 1px; --round: 14; --corner: round; --behind: none; }
 [data-look="moss"] { --top: #26352b; --bottom: #1a261f; --accent: #d0e06a; --on: 255 255 255; --rim: rgb(208 224 106 / 0.24); --pen: 1px; --round: 34; --corner: round; --behind: none; }
 [data-look="sherbet"] { --top: #fff0f3; --bottom: #ffdfe0; --accent: #c92a63; --on: 66 20 38; --rim: rgb(201 42 99 / 0.2); --pen: 1px; --round: 42; --corner: round; --behind: none; }
+/* Of this site alone: a picture under a shade, so that words stay readable on it. */
+[data-look="courier"] { --top: #3a2c06; --bottom: #241806; --accent: #fcee0a; --on: 255 255 255; --rim: #fcee0a; --pen: 2px; --round: 42; --corner: cut; --behind: none; --art: url(/assets/looks/courier.webp); --shade: rgb(36 13 3 / 0.6); --spot: 50% 38%; }
+[data-look="fox"] { --top: #240a4a; --bottom: #12062e; --accent: #ff7d8c; --on: 255 255 255; --rim: #ff243c; --pen: 2px; --round: 42; --corner: slash; --behind: none; --art: url(/assets/looks/fox.webp); --shade: rgb(6 3 18 / 0.48); --spot: 50% 45%; }
+[data-look="wanderer"] { --top: #0c2409; --bottom: #061205; --accent: #a8ff20; --on: 255 255 255; --rim: #a8ff20; --pen: 2px; --round: 42; --corner: cut; --behind: none; --art: url(/assets/looks/wanderer.webp); --shade: rgb(4 14 5 / 0.54); --spot: 50% 49%; }
+[data-look="christmas"] { --top: #620a16; --bottom: #620a16; --accent: #ffcd6e; --on: 255 255 255; --rim: #ffcd6e; --pen: 2px; --round: 42; --corner: round; --behind: none; }
 [data-look="contrast"] { --top: #000; --bottom: #000; --accent: #ffe14d; --on: 255 255 255; --rim: #fff; --pen: 2px; --round: 42; --corner: round; --behind: none; }
 
 /* The look of this site alone: thick clear glass. By day it is light and its
@@ -68,6 +73,13 @@
 [data-look="pane"] .ground {
   background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.04) 45%, transparent);
 }
+[data-look="christmas"] .ground { background: url(/assets/looks/christmas.svg) 50% 100% / 100% auto no-repeat; }
+[data-look="christmas"] .ground::before, [data-look="christmas"] .ground::after { inset: 0 0 auto; height: 26px; background: url(/assets/looks/lights-a.svg) 50% 0 / min(88%, 460px) auto no-repeat; animation: twinkle 1.8s ease-in-out infinite alternate; }
+[data-look="christmas"] .ground::after { background-image: url(/assets/looks/lights-b.svg); animation-delay: -1.8s; }
+@keyframes twinkle { from { opacity: 0.4; } }
+#isle:is([data-look="courier"], [data-look="fox"], [data-look="wanderer"]) .ground { background: linear-gradient(var(--shade) 0 0), var(--art) var(--spot) / cover no-repeat; }
+/* A closed island is too low for trees and lights. */
+#isle[data-look="christmas"][data-view=""] .ground { opacity: 0; }
 
 .weather { overflow: hidden; opacity: 0; transition: opacity 0.5s; }
 .weather::before { content: ""; position: absolute; inset: -160px 0 0; }
@@ -101,7 +113,7 @@
 .weather i:nth-child(5) { left: 72%; top: 62%; animation-delay: -5.6s, -1.7s !important; }
 .weather i:nth-child(6) { left: 88%; top: 40%; animation-delay: -3.1s, -2.4s !important; }
 .weather i:nth-child(7) { left: 93%; top: 84%; animation-delay: -6.2s, -0.8s !important; }
-.away .weather::before, .away .weather i { animation-play-state: paused; }
+.away .weather::before, .away .weather i, .away .ground::before, .away .ground::after { animation-play-state: paused; }
 @keyframes falling { to { transform: translateY(160px); } }
 @keyframes pouring { to { transform: skewX(-8deg) translateY(160px); } }
 @keyframes wander { 0% { translate: -14px 10px; } 40% { translate: 18px -16px; } 75% { translate: 30px 12px; } 100% { translate: -6px -22px; } }
@@ -152,7 +164,9 @@
 .light { position: absolute; left: -130px; top: -130px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, var(--shine, rgb(var(--on) / 0.1)), transparent); opacity: 0; transition: opacity 0.35s; pointer-events: none; }
 .hull:hover .light { opacity: 1; }
 .rim { position: absolute; inset: 0; border-radius: inherit; padding: var(--pen); background: var(--rim); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-#isle[data-corner="cut"] .rim { mask: none; }
+#isle:is([data-corner="cut"], [data-corner="slash"]) .rim { mask: none; }
+/* Cut corners are straight: src/isle.js. */
+#isle:not([data-corner="round"]) :is(.skin, .rim) { border-radius: 0; }
 /* Set flush against the edge, the island flows into it. */
 .fillet { display: none; position: absolute; top: 0; width: 9px; height: 9px; background: var(--top); backdrop-filter: var(--behind); }
 .fillet.a { right: calc(100% - 0.5px); mask: radial-gradient(circle at 0 100%, transparent 8.6px, #000 9px); }
@@ -176,6 +190,16 @@
   border-radius: 0;
   clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
 }
+#isle[data-corner="slash"] .bubble::before { border-radius: 0; clip-path: polygon(29.3% 0, 100% 0, 100% 70.7%, 70.7% 100%, 0 100%, 0 29.3%); }
+/* On a picture, the outline goes along the cut corners too. */
+#isle:is([data-look="courier"], [data-look="fox"], [data-look="wanderer"]) .bubble::before {
+  --at: calc(var(--pill) * 0.207 + var(--pen)); --other: var(--at);
+  background:
+    linear-gradient(135deg, var(--rim) var(--at), transparent 0), linear-gradient(-45deg, var(--rim) var(--at), transparent 0),
+    linear-gradient(45deg, var(--rim) var(--other), transparent 0), linear-gradient(225deg, var(--rim) var(--other), transparent 0),
+    linear-gradient(rgb(0 0 0 / 0.38) 0 0), linear-gradient(var(--shade) 0 0), var(--art) var(--spot) / cover;
+}
+#isle[data-look="fox"] .bubble::before { --other: 0px; }
 
 /* What is in it comes and goes through a blur, as in the app. */
 .bar, .card {
@@ -373,7 +397,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #isle *, #isle *::before { transition-duration: 10ms !important; animation: none !important; }
-  .weather, .weather * , .weather::before { animation: none !important; }
+  .weather, .weather * , .weather::before, .ground::before, .ground::after { animation: none !important; }
 }
 /* Without script, the menu is a plain row of links. */
 html:not(.js) #isle { display: flex; justify-content: center; left: 0; width: 100%; height: auto; padding: 8px; contain: none; }
