@@ -128,7 +128,7 @@ test("the desktop can tell what was answered on the island, in every look", asyn
         run(0.5);
         const s = look(it, 0);
         assert.ok(s.solid.h / size > 195);
-        assert.equal(verdict(it, s, size), says, `look ${worn} at ${x}, ${wide} wide`);
+        assert.equal(verdict(it), says, `look ${worn} at ${x}, ${wide} wide`);
       }
     }
   }

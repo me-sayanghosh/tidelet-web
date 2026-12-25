@@ -21,7 +21,7 @@ export function real(scroll, signal) {
   const said = document.querySelector("#said");
   let [it, app, last] = [null, null, null];
   // What the visitor is doing with the island.
-  let [touched, held, rest, click] = [false, null, null, 1];
+  let [touched, held, rest] = [false, null, null];
   let question = ""; // "", "asked", "seen" while its card is open, "going" once it closes
 
   scroll.reach(desk, 1.6, () => sea($("#sea"), signal));
@@ -72,8 +72,9 @@ export function real(scroll, signal) {
     setTimeout(() => {
       question = "";
       if (signal.aborted) return;
-      if (click < 0.45) return log.here();
-      log.outcome(verdict(it, app.state(), scale));
+      const yes = verdict(it);
+      if (yes === null) return log.here();
+      log.outcome(yes);
       done("answer");
     }, 420);
   };
@@ -100,8 +101,6 @@ export function real(scroll, signal) {
     stage.classList.add("towed");
   });
   const drop = (e) => {
-    const box = grip.getBoundingClientRect();
-    if (e.type === "pointerup") click = (e.clientX - box.left) / box.width;
     const was = held;
     held = null;
     stage.classList.remove("towed");
@@ -119,7 +118,7 @@ export function real(scroll, signal) {
   grip.addEventListener("pointercancel", drop);
   // This is there before the listeners of the app, which has no key to open it.
   grip.addEventListener("keydown", (e) => {
-    [touched, click] = [true, 1];
+    touched = true;
     if (last?.s.open || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
