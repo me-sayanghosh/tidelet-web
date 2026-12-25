@@ -27,7 +27,7 @@
    words are dark, by night the other way round, as the ink of the page is. */
 [data-look="glass"] {
   --top: rgb(255 255 255 / 0.52); --bottom: rgb(255 255 255 / 0.36); --accent: #0a6f86; --on: 6 20 46; --pen: 1.25px; --round: 42; --corner: round;
-  --tone: saturate(135%); --behind: blur(var(--haze, 7px)) var(--tone);
+  --tone: saturate(135%); --behind: blur(7px) var(--tone);
   --rim: linear-gradient(155deg, #fff, rgb(255 255 255 / 0.42) 28%, rgb(255 255 255 / 0.2) 55%, rgb(255 255 255 / 0.85));
   --ring: inset 0 1.2px 0.6px #fff, inset 0 -1px 0.8px rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.36);
   --inner: inset 0 10px 18px -10px rgb(255 255 255 / 0.9), inset 0 -12px 20px -14px rgb(255 255 255 / 0.75), inset 0 0 0 0.5px rgb(6 20 46 / 0.05);
@@ -37,7 +37,7 @@
 }
 [data-ink="light"] [data-look="glass"] {
   --top: rgb(38 44 78 / 0.46); --bottom: rgb(14 17 40 / 0.6); --accent: #8be6d8; --on: 255 255 255;
-  --tone: saturate(150%) brightness(0.86); --behind: blur(var(--haze, 7px)) var(--tone);
+  --tone: saturate(150%) brightness(0.86); --behind: blur(7px) var(--tone);
   --rim: linear-gradient(155deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.16) 28%, rgb(255 255 255 / 0.07) 58%, rgb(255 255 255 / 0.42));
   --ring: inset 0 1.2px 0.6px rgb(255 255 255 / 0.5), inset 0 -1px 0.8px rgb(255 255 255 / 0.24), inset 0 0 0 1px rgb(255 255 255 / 0.14);
   --inner: inset 0 12px 20px -14px rgb(255 255 255 / 0.4), inset 0 -14px 24px -18px rgb(255 255 255 / 0.3);
@@ -74,21 +74,21 @@
 [data-weather="snow"] .weather, [data-weather="rain"] .weather, [data-weather="fireflies"] .weather { opacity: 1; }
 [data-weather="snow"] .weather::before {
   background:
-    radial-gradient(circle at 21px 30px, rgb(var(--on) / 0.95) 1.6px, transparent 2.2px) 0 0 / 101px 160px,
-    radial-gradient(circle at 66px 118px, rgb(var(--on) / 0.8) 1.2px, transparent 1.8px) 0 0 / 89px 160px,
-    radial-gradient(circle at 44px 74px, rgb(var(--on) / 0.65) 1px, transparent 1.6px) 0 0 / 127px 160px,
-    radial-gradient(circle at 94px 12px, rgb(var(--on) / 0.55) 0.9px, transparent 1.5px) 0 0 / 113px 160px,
-    radial-gradient(circle at 12px 142px, rgb(var(--on) / 0.7) 1.3px, transparent 1.9px) 0 0 / 73px 160px;
+    radial-gradient(circle at 21px 30px, rgb(var(--flake, var(--on)) / 0.95) 1.6px, transparent 2.2px) 0 0 / 101px 160px,
+    radial-gradient(circle at 66px 118px, rgb(var(--flake, var(--on)) / 0.8) 1.2px, transparent 1.8px) 0 0 / 89px 160px,
+    radial-gradient(circle at 44px 74px, rgb(var(--flake, var(--on)) / 0.65) 1px, transparent 1.6px) 0 0 / 127px 160px,
+    radial-gradient(circle at 94px 12px, rgb(var(--flake, var(--on)) / 0.55) 0.9px, transparent 1.5px) 0 0 / 113px 160px,
+    radial-gradient(circle at 12px 142px, rgb(var(--flake, var(--on)) / 0.7) 1.3px, transparent 1.9px) 0 0 / 73px 160px;
   animation: falling 10s linear infinite;
 }
 [data-weather="rain"] .weather::before {
   inset: -160px -40px 0;
   background:
-    radial-gradient(0.8px 15px at 14px 40px, rgb(var(--on) / 0.75), transparent) 0 0 / 53px 160px,
-    radial-gradient(0.7px 11px at 31px 118px, rgb(var(--on) / 0.6), transparent) 0 0 / 71px 160px,
-    radial-gradient(0.9px 19px at 60px 84px, rgb(var(--on) / 0.65), transparent) 0 0 / 97px 160px,
-    radial-gradient(0.6px 9px at 9px 142px, rgb(var(--on) / 0.5), transparent) 0 0 / 37px 160px,
-    radial-gradient(0.7px 13px at 82px 18px, rgb(var(--on) / 0.55), transparent) 0 0 / 113px 160px;
+    radial-gradient(0.8px 15px at 14px 40px, rgb(var(--flake, var(--on)) / 0.75), transparent) 0 0 / 53px 160px,
+    radial-gradient(0.7px 11px at 31px 118px, rgb(var(--flake, var(--on)) / 0.6), transparent) 0 0 / 71px 160px,
+    radial-gradient(0.9px 19px at 60px 84px, rgb(var(--flake, var(--on)) / 0.65), transparent) 0 0 / 97px 160px,
+    radial-gradient(0.6px 9px at 9px 142px, rgb(var(--flake, var(--on)) / 0.5), transparent) 0 0 / 37px 160px,
+    radial-gradient(0.7px 13px at 82px 18px, rgb(var(--flake, var(--on)) / 0.55), transparent) 0 0 / 113px 160px;
   transform: skewX(-8deg);
   animation: pouring 0.6s linear infinite;
 }
@@ -130,13 +130,14 @@
 #isle.ready[data-look="glass"] { transition: --top 0.4s, --bottom 0.4s, --on 0.4s; }
 [data-ink="light"] #isle[data-look="glass"], #isle[data-look="pane"] { --sheet: #1a2036; }
 /* On a pale body, signs that glow by night would be too faint. */
-:root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --dim: rgb(var(--on) / 0.76); --small: rgb(var(--on) / 0.76); --good: #055e30; --wait: #7d3e00; --bad: #a01c26; }
+:root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --flake: 70 126 204; --dim: rgb(var(--on) / 0.76); --small: rgb(var(--on) / 0.76); --good: #055e30; --wait: #7d3e00; --bad: #a01c26; }
 
 .hull, .bubble { position: absolute; left: 0; top: 0; will-change: transform; }
 .hull { width: 0; height: 0; }
 .shell { position: absolute; left: 0; top: 0; will-change: transform; contain: layout size style; }
 .shell::before { content: ""; position: absolute; inset: 0; border-radius: var(--r, 18px); box-shadow: var(--fall, 0 0 #0000); }
 .skin { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r, 18px); background: linear-gradient(var(--top), var(--bottom)); backdrop-filter: var(--behind); }
+[data-look="glass"] .skin { backdrop-filter: blur(var(--haze, 7px)) var(--tone); }
 .skin::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--inner, 0 0 #0000); }
 /* Once it rests, its rim bends what is behind it: src/lens.js. */
 #isle.ground-glass .skin { backdrop-filter: var(--lens) var(--tone); }
