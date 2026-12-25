@@ -47,7 +47,7 @@
 }
 
 /* An open card has more to read on it, so its glass is thicker. */
-#isle[data-look="glass"]:not([data-view=""]) { --top: rgb(255 255 255 / 0.68); --bottom: rgb(255 255 255 / 0.56); }
+#isle[data-look="glass"]:not([data-view=""]) { --top: rgb(255 255 255 / 0.74); --bottom: rgb(255 255 255 / 0.66); }
 [data-ink="light"] #isle[data-look="glass"]:not([data-view=""]) { --top: rgb(36 42 76 / 0.62); --bottom: rgb(12 15 38 / 0.72); }
 
 /* What each look has on its ground, and the weather behind an open card. */
@@ -130,7 +130,7 @@
 #isle.ready[data-look="glass"] { transition: --top 0.4s, --bottom 0.4s, --on 0.4s; }
 [data-ink="light"] #isle[data-look="glass"], #isle[data-look="pane"] { --sheet: #1a2036; }
 /* On a pale body, signs that glow by night would be too faint. */
-:root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --dim: rgb(var(--on) / 0.76); --good: #08713c; --wait: #934a00; --bad: #b3262e; }
+:root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --dim: rgb(var(--on) / 0.76); --small: rgb(var(--on) / 0.76); --good: #055e30; --wait: #7d3e00; --bad: #a01c26; }
 
 .hull, .bubble { position: absolute; left: 0; top: 0; will-change: transform; }
 .hull { width: 0; height: 0; }
@@ -265,7 +265,7 @@
 .verse { left: 22px; right: 22px; top: 214px; text-align: center; transition: opacity 0.2s; }
 .verse p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .verse .now { font-size: 16px; font-weight: 680; line-height: 24px; color: color-mix(in oklab, var(--song, var(--accent)) var(--pure, 100%), rgb(var(--on))); }
-.verse .next { font-size: 14px; font-weight: 560; color: rgb(var(--on) / 0.62); }
+.verse .next { font-size: 14px; font-weight: 560; color: var(--small, rgb(var(--on) / 0.62)); }
 .verse.fresh { animation-duration: 0.3s; }
 .lyrics { inset: 88px 14px 104px; padding: 19px 0; overflow-y: auto; scrollbar-width: none; opacity: 0; visibility: hidden; touch-action: pan-y; transition: opacity 0.14s, visibility 0s 0.14s; mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent); }
 .lyrics::-webkit-scrollbar { display: none; }
@@ -287,14 +287,14 @@
 .tool.short { height: 64px; }
 .tool > b { display: block; font-size: 17px; font-weight: 620; line-height: 23px; }
 .tool > span:not(.dial) { display: block; font-size: 14px; color: var(--dim); }
-.tool > small { font-size: 12px; color: rgb(var(--on) / 0.6); }
+.tool > small { font-size: 12px; color: var(--small, rgb(var(--on) / 0.6)); }
 .tool > .busy { color: var(--accent) !important; }
 .busy::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: currentColor; animation: beat 1.3s infinite; }
 @keyframes beat { 50% { opacity: 0.6; scale: 0.55; } }
 .dial { position: absolute; top: 9px; right: 68px; display: grid; justify-items: center; width: 46px; }
 .dial + .dial { right: 0; }
 .dial em { position: absolute; top: 15px; font-size: 12.5px; font-weight: 650; font-style: normal; }
-.dial small { margin-top: 1px; font-size: 11px; white-space: nowrap; color: rgb(var(--on) / 0.65); }
+.dial small { margin-top: 1px; font-size: 11px; white-space: nowrap; color: var(--small, rgb(var(--on) / 0.65)); }
 .dial.high circle { stroke: var(--wait); }
 .ask, .done, .which { padding: 17px 22px; }
 .from { position: relative; min-height: 36px; padding-left: 46px; }
