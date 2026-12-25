@@ -155,7 +155,7 @@ const going = pace((t, gap) => {
   const due = t - painted > (turning ? 13 : 28);
   if (due) {
     painted = t;
-    const sky = skyAt(time, pane.wide < 700 && pane.high > pane.wide);
+    const sky = skyAt(time, pane.high > pane.wide ? pane.wide < 700 : pane.high < 500);
     wear(sky);
     paint?.(sky, calm.matches ? 40 : 40 + t / 1000);
   }

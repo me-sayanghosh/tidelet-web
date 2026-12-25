@@ -31,11 +31,12 @@ const deckCard = () => on.visitor ?? (on.news ? null : on.scene);
 const s = Object.fromEntries(["w", "h", "x", "y", "wide", "tall", "slip", "side", "getX", "getY", "getBig", "menuX", "menuY", "menuBig"].map((n) => [n, new Spring()]));
 /** On a phone it floats at the bottom, under the thumb. Its bar stays there, and
     the cards rise out of it. phone.css asks the same. */
-const thumb = matchMedia("(max-width: 700px) and (orientation: portrait)");
+const laid = matchMedia("(max-height: 500px) and (orientation: landscape)");
+const thumb = matchMedia(`(max-width: 700px) and (orientation: portrait), ${laid.media}`);
 export const low = () => thumb.matches;
 const coarse = matchMedia("(pointer: coarse)");
 const pillHeight = () => (low() ? 50 : coarse.matches ? 42 : 36.67);
-const broad = () => Math.min(460, pane.wide - 16);
+const broad = () => laid.matches ? Math.min(352, pane.wide / 2) : Math.min(460, pane.wide - 16);
 let [haze, asked, last, shown] = [0, 0, 0, undefined];
 let grab = null;
 let [over, dragged, invited, timer, newsTimer] = [false, false, false, 0, 0];
@@ -67,7 +68,9 @@ function settle() {
   const alone = aside && v === null && room < 700;
   const end = room / 2 - (room < 700 ? 8 : 16);
   // On a phone the bar and the button beside it are in the middle together.
-  const pair = low() && v === null ? -(pill + GAP + ears) / 2 : 0;
+  const both = v === null ? pill + GAP + ears : 0;
+  // On one that lies on its side they are at the right, and the words at the left.
+  const pair = laid.matches ? room / 2 - 12 - w / 2 - both : low() ? -both / 2 : 0;
   s.side.send(aside ? Math.max(0, end - w / 2 - (alone || !beside ? 0 : GAP + ears + pill)) : pair);
   // The menu has a link of its own to the download.
   const spare = alone || (low() ? v !== null : v === "menu" && !beside);
@@ -402,7 +405,7 @@ function backToSong() {
 export function sing(yes, again = true) {
   const it = card("music");
   if (singing() === yes) return;
-  it.style.setProperty("--tall", `${Math.min(480, Math.max(300, innerHeight - (low() ? 150 : 90)))}px`);
+  it.style.setProperty("--tall", `${laid.matches ? innerHeight - 90 : Math.min(480, Math.max(300, innerHeight - (low() ? 150 : 90)))}px`);
   it.classList.toggle("singing", yes);
   $(".words-on").setAttribute("aria-pressed", String(yes));
   sungLine = -2;

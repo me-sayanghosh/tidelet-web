@@ -70,7 +70,7 @@ export function stars(canvas, signal) {
     const near = part(p, 0.34, 0.51);
     const drawn = near * near * (3 - 2 * near);
     const rest = part(p, 0.57, 0.63);
-    const [dot, low, drift] = [w < 700 ? 1.1 : 1.5, h * (w < 860 ? 0.5 : 0.62), (p - 0.5) * 60];
+    const [dot, low, drift] = [w < 700 ? 1.1 : 1.5, h * (h < 500 ? 0.9 : w < 860 ? 0.5 : 0.62), (p - 0.5) * 60];
 
     const came = part(p, 0.12, 0.32);
     if (came) {
@@ -85,11 +85,13 @@ export function stars(canvas, signal) {
     }
 
     // On a phone the heading is below the mark, and may come close.
-    const field = w < 700 ? Math.min(low, heading.offsetTop) : low;
-    const size = Math.min(w * 0.62, field * (w < 700 ? 1.2 : 0.86));
+    // On one that lies on its side they are beside each other.
+    const beside = h < 500 && w > h;
+    const field = beside ? h * 0.86 : w < 700 ? Math.min(low, heading.offsetTop) : low;
+    const size = Math.min(w * 0.62, field * (w < 700 && !beside ? 1.2 : 0.86));
     const at = (i) => {
       const [x, y] = sky[i];
-      const [tx, ty] = [w / 2 + (MARK[i][0] / 100 - 0.5) * size, field * 0.58 + (MARK[i][1] / 100 - 0.54) * size];
+      const [tx, ty] = [w * (beside ? 0.76 : 0.5) + (MARK[i][0] / 100 - 0.5) * size, field * 0.58 + (MARK[i][1] / 100 - 0.54) * size];
       return [x * w + (tx - x * w) * drawn, y * low + (ty - y * low) * drawn];
     };
     on.strokeStyle = "#72dccb";
