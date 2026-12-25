@@ -19,7 +19,8 @@ Pushing to GitHub does not publish anything.
 |---|---|
 | `tools/pages.py` | all words, icons and the frame of every page |
 | `styles.css` | the pages |
-| `island.css` | the island at the top: its cards, looks and weather |
+| `island.css` | the island: its cards, looks and weather |
+| `phone.css` | the pages and the island on a phone, upright and on its side |
 | `src/main.js` | the start, and going to another page without a new load |
 | `src/brush.js` | a program for the graphics card, for the sky and the sea |
 | `src/sky.js` | the sky, whose hour follows the scrolling |

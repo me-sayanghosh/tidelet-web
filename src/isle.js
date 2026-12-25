@@ -93,7 +93,7 @@ function settle() {
   bar.inert = v !== null && !stays;
   parts.shut.classList.toggle("on", stays);
   parts.shut.inert = !stays;
-  root.classList.toggle("called", on.visitor !== null);
+  root.dataset.by = on.visitor === null ? "" : "visitor";
 
   if (v !== shown) {
     const before = shown;

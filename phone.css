@@ -31,15 +31,15 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
   .js #isle .shut.on { opacity: 0.85; visibility: visible; transition: opacity 0.3s 0.1s, visibility 0s; }
   .js #isle:not([data-view=""]) .bar .end { opacity: 0; }
   /* A thumb that scrolls the page may begin on a card, unless it was asked for. */
-  .js #isle:not(.called) :is(.inside, input[type="range"]) { touch-action: pan-y; }
+  .js #isle:not([data-by="visitor"]) :is(.inside, input[type="range"]) { touch-action: pan-y; }
   #isle[data-flush="true"] .skin { border-radius: var(--r, 18px) var(--r, 18px) 0 0; }
   #isle[data-flush="true"] { bottom: 0 !important; }
   /* A line between a card and the bar it came out of. */
   .js #isle .bar::before { content: ""; position: absolute; inset: 0 20px auto; height: 1px; background: var(--faint); opacity: 0; transition: opacity 0.2s; }
   .js #isle:not([data-view=""], [data-view="news"]) .bar::before { opacity: 1; }
   /* What is behind an open card is larger here, and would smudge it. */
-  .js #isle[data-look="glass"]:not([data-view=""]) { --top: rgb(255 255 255 / 0.88); --bottom: rgb(255 255 255 / 0.84); }
-  [data-ink="light"] #isle[data-look="glass"]:not([data-view=""]) { --top: rgb(34 40 72 / 0.86); --bottom: rgb(13 16 40 / 0.9); }
+  .js #isle[data-look="glass"]:not([data-view=""]) { --top: rgb(255 255 255 / 0.94); --bottom: rgb(255 255 255 / 0.91); }
+  [data-ink="light"] #isle[data-look="glass"]:not([data-view=""]) { --top: rgb(34 40 72 / 0.92); --bottom: rgb(13 16 40 / 0.94); }
   .js #isle .pair button { height: 48px; border-radius: 24px; font-size: 16px; }
   .js #isle [data-card="todo"] li button { height: 46px; font-size: 16px; }
   .js #isle .more button { height: 42px; padding: 0 18px; border-radius: 21px; }
@@ -123,6 +123,7 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
 
   /* The other pages */
   .inner, .inner:has(.get) { padding: clamp(56px, 11svh, 104px) var(--side) 72px; }
+  html:not(.js) .inner { padding-top: 124px; }
   .inner > header { margin-bottom: 0; }
   .inner > header p { margin-top: 18px; font-size: 18px; }
   .inner > header .row { margin-top: 24px; }
@@ -154,7 +155,7 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
   [data-ink="light"] :is(.compare .modes span, .jump a) { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.26); }
   .compare .modes :checked + span { background: var(--ink); }
   .compare .sheet-table { font-size: 17px; }
-  .compare .sheet-table tbody tr { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 13px 0; }
+  .compare .sheet-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(52%); gap: 16px; padding: 13px 0; }
   .compare .sheet-table tbody td { display: none; margin: 0; text-align: right; }
   .compare .sheet-table td::before { content: none; }
   .compare:has(label:nth-of-type(1) :checked) td:nth-of-type(1), .compare:has(label:nth-of-type(2) :checked) td:nth-of-type(2), .compare:has(label:nth-of-type(3) :checked) td:nth-of-type(3), .compare:has(label:nth-of-type(4) :checked) td:nth-of-type(4), .compare:has(label:nth-of-type(5) :checked) td:nth-of-type(5) { display: block; }
@@ -233,6 +234,11 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
   .tell .button { padding: 0 8px; font-size: 15px; white-space: nowrap; }
   .chips button { padding: 10px; }
   .foot a { font-size: 16px; }
+  .hand-over { padding: 16px; }
+  .hand-over .button { padding: 0 12px; white-space: nowrap; }
+  .inner > header .row .button { flex: 1 1 auto; padding: 0 6px; font-size: 14.5px; white-space: nowrap; }
+  .pick span { font-size: 15px; }
+  .js #isle .tray { justify-content: space-around; padding: 0; }
   .js #isle .tray > span { display: none; }
   .js #isle [data-card="news"] { gap: 11px; padding: 0 14px; }
   .js #isle [data-card="news"] .say b { font-size: 15px; }
@@ -308,6 +314,13 @@ a, button, label, summary, input, select { -webkit-tap-highlight-color: transpar
   .mac { max-width: 460px; }
   .foot .cols { grid-template-columns: 1.4fr 1fr 1fr; }
   .foot .cols > :first-child { grid-column: auto; }
+}
+/* The smallest there are, upright and on their side. */
+@media (max-width: 700px) and (orientation: portrait) and (max-height: 600px) {
+  #term { min-height: 150px; padding: 12px 16px; font-size: 13px; line-height: 1.4; }
+}
+@media (max-width: 620px) and (max-height: 500px) and (orientation: landscape) {
+  :is(#music, #look) .tell p { display: none; }
 }
 /* With less motion a scene is a plain part of the page. */
 @media (max-width: 700px) and (orientation: portrait) and (prefers-reduced-motion: reduce), (max-height: 500px) and (orientation: landscape) and (prefers-reduced-motion: reduce) {
