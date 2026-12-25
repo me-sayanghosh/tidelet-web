@@ -159,6 +159,8 @@ function place() {
   parts.hull.style.transform = `translate(${x}px, ${s.y.at}px)`;
   [shell.style.width, shell.style.height, shell.style.transform] = [`${w}px`, `${h}px`, `translateX(${-w / 2}px)`];
   shell.style.setProperty("--r", `${r}px`);
+  // The larger it is, the thicker its glass.
+  if (look.behind === PLAIN) root.style.setProperty("--haze", `${(7 + 13 * Math.min(1, Math.max(0, h - 42) / 110)).toFixed(1)}px`);
   const side = (broad() - w) / 2;
   const [skin, rim, inside] = [parts.skin.style, parts.rim.style, parts.inside.style];
   if (look.corner === "cut") {

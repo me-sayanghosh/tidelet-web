@@ -1,6 +1,11 @@
 /* The island at the top of every page: the menu, and a small stand-in for the
    app. src/isle.js moves it; everything here is only how it looks. */
 
+/* Known as what they are, so that glass can go over from day to night. */
+@property --top { syntax: "<color>"; inherits: true; initial-value: #15161a; }
+@property --bottom { syntax: "<color>"; inherits: true; initial-value: #0b0c0e; }
+@property --on { syntax: "<number>+"; inherits: true; initial-value: 255 255 255; }
+
 /* The looks of the app, as crates/ui/src/theme.rs has them. --on is the colour
    of words, as three numbers. */
 :root, [data-look="ink"] {
@@ -42,7 +47,7 @@
 }
 
 /* An open card has more to read on it, so its glass is thicker. */
-#isle[data-look="glass"]:not([data-view=""]) { --haze: 20px; --top: rgb(255 255 255 / 0.68); --bottom: rgb(255 255 255 / 0.56); }
+#isle[data-look="glass"]:not([data-view=""]) { --top: rgb(255 255 255 / 0.68); --bottom: rgb(255 255 255 / 0.56); }
 [data-ink="light"] #isle[data-look="glass"]:not([data-view=""]) { --top: rgb(36 42 76 / 0.62); --bottom: rgb(12 15 38 / 0.72); }
 
 /* What each look has on its ground, and the weather behind an open card. */
@@ -122,6 +127,7 @@
 #isle :focus-visible { outline: 2px solid var(--words); outline-offset: -3px; }
 .js #isle:not(.ready) { visibility: hidden; }
 #isle[data-look="glass"] { --sheet: #fff; }
+#isle.ready[data-look="glass"] { transition: --top 0.4s, --bottom 0.4s, --on 0.4s; }
 [data-ink="light"] #isle[data-look="glass"], #isle[data-look="pane"] { --sheet: #1a2036; }
 /* On a pale body, signs that glow by night would be too faint. */
 :root:not([data-ink="light"]) #isle[data-look="glass"], #isle:is([data-look="paper"], [data-look="sherbet"]) { --pure: 42%; --dim: rgb(var(--on) / 0.76); --good: #08713c; --wait: #934a00; --bad: #b3262e; }
